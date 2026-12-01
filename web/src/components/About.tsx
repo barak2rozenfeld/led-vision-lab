@@ -14,17 +14,17 @@ function LinkedInMark({ size = 18 }: { size?: number }) {
 // TODO: replace these with your real details.
 const PROFILE = {
   name: "Barak Rozenfeld",
-  role: "Computer Vision · Software Engineering — Final Project",
+  role: "Computer Vision and Software Engineering, final project",
   photo: "/me.jpg", // drop your photo at web/public/me.jpg
   initials: "BR",
   bio: [
-    "I'm an engineering student who likes turning a vague, real-world annoyance into something you can measure. LED Vision Lab started from a simple question I kept meeting in hardware testing: is that little indicator actually on, and can a camera tell reliably?",
-    "I built this project to answer that properly — not by reaching for the fanciest model, but by comparing honest options side by side and letting the numbers decide which one is worth its complexity.",
+    "I'm an engineering student, and I like taking some small real-world annoyance and turning it into something I can actually measure. This project grew out of a question I kept running into around hardware testing: is that little indicator really on, and can a camera tell for sure?",
+    "So I decided to answer it properly. Instead of just grabbing the fanciest model, I compare a few different methods side by side and let the results decide which one is really worth the extra complexity.",
   ],
   why: [
-    "Learn computer vision, classical ML and deep learning by solving the same problem five different ways.",
-    "Practice real engineering: clean architecture, reproducible experiments, tests, CI and deployment.",
-    "Build something that could grow from an academic project into a genuinely useful tool.",
+    "To learn computer vision, classical ML and deep learning by solving the same problem five different ways.",
+    "To practice the real engineering side too: clean architecture, reproducible experiments, tests, CI and deployment.",
+    "To build something that could actually grow from a school project into a tool people use.",
   ],
   skills: ["Python", "OpenCV", "PyTorch", "scikit-learn", "FastAPI", "React", "Git", "Docker"],
   links: {
