@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { About } from "./components/About";
 import { CompareBoard } from "./components/CompareBoard";
 import { DatasetExplorer } from "./components/DatasetExplorer";
 import { DetectSection } from "./components/DetectSection";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
+import { Rationale } from "./components/Rationale";
 import { WebcamSection } from "./components/WebcamSection";
 import { useApiStatus } from "./hooks/useApiStatus";
 import { useBackendData } from "./hooks/useBackendData";
@@ -21,10 +23,12 @@ export default function App() {
       <Nav source={source} checking={checking} />
       <main>
         <Hero stats={stats?.data ?? null} />
+        <Rationale />
         <DetectSection source={source} methodStatus={methodStatus} requestedSample={requested} />
         <WebcamSection source={source} methodStatus={methodStatus} />
         <DatasetExplorer stats={stats} onDetect={(sample) => setRequested({ ...sample })} />
         <CompareBoard benchmark={benchmark} methodStatus={methodStatus} />
+        <About />
       </main>
       <Footer />
     </div>

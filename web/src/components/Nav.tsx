@@ -2,10 +2,12 @@ import type { ResultSource } from "../types";
 import { GitHubMark, GlowLed, SourcePill } from "./ui";
 
 const LINKS = [
+  { href: "#why", label: "Why" },
   { href: "#detect", label: "Detect" },
   { href: "#webcam", label: "Webcam" },
   { href: "#dataset", label: "Dataset" },
   { href: "#compare", label: "Methods" },
+  { href: "#about", label: "About" },
 ];
 
 export function Nav({ source, checking }: { source: ResultSource; checking: boolean }) {

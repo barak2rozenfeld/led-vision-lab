@@ -62,7 +62,7 @@ export function CompareBoard({
   return (
     <Section
       id="compare"
-      eyebrow="04 · Method comparison"
+      eyebrow="05 · Method comparison"
       title={
         <>
           Five detectors. <span className="text-amber">One benchmark.</span>
