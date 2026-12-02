@@ -12,13 +12,18 @@ from led_vision.detectors.base import (
 from led_vision.detectors.hsv import HSVDetector, HsvConfig, load_hsv_config
 from led_vision.detectors.registry import METHOD_CATALOG, build_detectors
 from led_vision.detectors.service import DetectionService, UnknownMethodError
+from led_vision.detectors.knn import KNNDetector, KnnConfig, load_knn_config
 from led_vision.detectors.template import (
     TemplateConfig, TemplateDetector, load_template_config,
 )
+from led_vision.features.image_features import FeatureConfig, extract_features, feature_names
 from led_vision.preprocessing.image_io import ImageTooLargeError, InvalidImageError, decode_image
 from led_vision.training.hsv_calibration import calibrate_hsv, update_yaml_values
 from led_vision.training.template_reference import (
     build_references, calibrate_threshold, detector_from_references,
+)
+from led_vision.training.train_knn import (
+    build_matrix, load_training_config, save_model, train_knn,
 )
 
 REPO = Path(__file__).resolve().parents[2]
@@ -255,6 +260,114 @@ def test_template_calibration_separates_lit_from_dark() -> None:
         calibrate_threshold([], detector)
 
 
+# --- KNN features and detector ----------------------------------------------
+
+def test_feature_vector_shape_and_range() -> None:
+    cfg = FeatureConfig()
+    f = extract_features(lit_led(), cfg)
+    assert f.shape == (len(feature_names(cfg)),)
+    assert f.dtype == np.float32
+    assert np.isfinite(f).all()
+
+
+def test_features_separate_lit_from_dark() -> None:
+    cfg = FeatureConfig()
+    names = feature_names(cfg)
+    lit = extract_features(lit_led(), cfg)
+    dark = extract_features(dark_led(), cfg)
+    assert lit[names.index("v_max")] > dark[names.index("v_max")]
+    assert lit[names.index("bright_frac")] > dark[names.index("bright_frac")]
+
+
+def _knn_training_set() -> tuple[list[np.ndarray], list[str], list[np.ndarray], list[str]]:
+    on = [(40, 40, 255), (40, 255, 40), (255, 180, 40), (0, 200, 255)]
+    train_imgs = [lit_led(color=c) for c in on] + [dark_led() for _ in range(4)]
+    train_lbl = ["ON"] * 4 + ["OFF"] * 4
+    val_imgs = [lit_led(color=(40, 40, 255)), lit_led(color=(40, 255, 40)), dark_led(), dark_led()]
+    val_lbl = ["ON", "ON", "OFF", "OFF"]
+    return train_imgs, train_lbl, val_imgs, val_lbl
+
+
+@pytest.fixture(scope="module")
+def knn_detector(tmp_path_factory: pytest.TempPathFactory) -> KNNDetector:
+    cfg = FeatureConfig(work_size=64)
+    train_imgs, train_lbl, val_imgs, val_lbl = _knn_training_set()
+    result = train_knn(
+        build_matrix(train_imgs, cfg), train_lbl,
+        build_matrix(val_imgs, cfg), val_lbl, k_values=[1, 3], weights="distance",
+    )
+    model_path = tmp_path_factory.mktemp("model") / "knn.pkl"
+    save_model(model_path, result.pipeline, cfg, {"k": result.best_k})
+    config_path = tmp_path_factory.mktemp("cfg") / "knn.yaml"
+    config_path.write_text(f"model_path: {model_path.as_posix()}\n", encoding="utf-8")
+    return KNNDetector(load_knn_config(config_path))
+
+
+def test_knn_detects_and_rejects(knn_detector: KNNDetector) -> None:
+    assert knn_detector.is_ready
+    assert knn_detector.detect(lit_led(color=(40, 40, 255))).state == "ON"
+    assert knn_detector.detect(dark_led()).state == "OFF"
+
+
+def test_knn_debug_and_no_bbox(knn_detector: KNNDetector) -> None:
+    r = knn_detector.detect(lit_led())
+    assert {"k", "on_probability", "votes"} <= set(r.debug)
+    assert r.bbox is None
+    assert 0.0 <= r.confidence <= 1.0
+
+
+def test_knn_handles_any_input_size(knn_detector: KNNDetector) -> None:
+    assert knn_detector.detect(cv2.resize(lit_led(), (640, 360))).state == "ON"
+
+
+def test_knn_not_ready_without_model(tmp_path: Path) -> None:
+    config_path = tmp_path / "knn.yaml"
+    config_path.write_text("model_path: missing_model.pkl\n", encoding="utf-8")
+    detector = KNNDetector(load_knn_config(config_path))
+    assert detector.is_ready is False
+    with pytest.raises(DetectorNotReadyError):
+        detector.detect(lit_led())
+
+
+def test_knn_config_resolves_and_rejects(tmp_path: Path) -> None:
+    config_path = tmp_path / "knn.yaml"
+    config_path.write_text("model_path: m.pkl\n", encoding="utf-8")
+    cfg = load_knn_config(config_path)
+    assert cfg.model_path == str((tmp_path / "m.pkl").resolve())
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("nope: 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="nope"):
+        load_knn_config(bad)
+    with pytest.raises(FileNotFoundError):
+        load_knn_config(tmp_path / "missing.yaml")
+
+
+def test_knn_default_config_not_ready_outside_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert KNNDetector(KnnConfig()).is_ready is False
+
+
+def test_train_knn_validates_input() -> None:
+    cfg = FeatureConfig()
+    x = build_matrix([lit_led(), dark_led()], cfg)
+    with pytest.raises(ValueError):
+        train_knn(x[:0], [], x, ["ON", "OFF"], k_values=[1])
+    with pytest.raises(ValueError):
+        train_knn(x, ["ON", "OFF"], x, ["ON", "OFF"], k_values=[])
+
+
+def test_build_matrix_rejects_empty() -> None:
+    with pytest.raises(ValueError):
+        build_matrix([], FeatureConfig())
+
+
+def test_load_knn_training_config() -> None:
+    cfg = load_training_config(REPO / "configs" / "training" / "knn.yaml")
+    assert cfg.feature.work_size == 64
+    assert cfg.k_values and cfg.k_values[0] == 1
+    assert cfg.weights == "distance"
+
+
 # --- registry and service ---------------------------------------------------
 
 def test_service_lists_every_catalogued_method() -> None:
@@ -263,7 +376,11 @@ def test_service_lists_every_catalogued_method() -> None:
     assert set(states) == {m.id for m in METHOD_CATALOG}
     assert states["hsv"] == "ready"
     assert states["template"] == "ready"
-    assert service.ready_methods() == ["hsv", "template"]
+    assert states["cnn"] == "planned" and states["yolo"] == "planned"
+    # knn readiness depends on whether a trained model artifact is present on this machine
+    assert states["knn"] in {"ready", "not_trained"}
+    assert service.ready_methods()[:2] == ["hsv", "template"]
+    assert set(service.ready_methods()) <= {"hsv", "template", "knn"}
 
 
 def test_service_errors() -> None:
@@ -281,7 +398,9 @@ def test_service_rejects_uncatalogued_detector() -> None:
 
 def test_service_compare_runs_ready_methods_only() -> None:
     service = DetectionService(build_detectors(DETECTOR_CONFIGS))
-    assert [r.method for r in service.compare(lit_led())] == ["hsv", "template"]
+    methods = [r.method for r in service.compare(lit_led())]
+    assert methods[:2] == ["hsv", "template"]
+    assert set(methods) <= {"hsv", "template", "knn"}
 
 
 # --- image decoding ---------------------------------------------------------

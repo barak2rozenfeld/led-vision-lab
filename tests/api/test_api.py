@@ -43,13 +43,16 @@ def post(client: TestClient, path: str, data: bytes, content_type: str = "image/
 def test_health(client: TestClient) -> None:
     body = client.get("/api/v1/health").json()
     assert body["status"] == "ok"
-    assert body["ready_methods"] == ["hsv", "template"]
+    assert body["ready_methods"][:2] == ["hsv", "template"]
+    assert set(body["ready_methods"]) <= {"hsv", "template", "knn"}
 
 
 def test_methods_report_status(client: TestClient) -> None:
     methods = {m["id"]: m["status"] for m in client.get("/api/v1/methods").json()}
-    assert methods == {"hsv": "ready", "template": "ready", "knn": "planned",
-                       "cnn": "planned", "yolo": "planned"}
+    assert methods["hsv"] == "ready" and methods["template"] == "ready"
+    assert methods["cnn"] == "planned" and methods["yolo"] == "planned"
+    # knn is wired but needs a trained model; status depends on whether one is present
+    assert methods["knn"] in {"ready", "not_trained"}
 
 
 @pytest.mark.parametrize("image, state", [(lit_led(), "ON"), (dark_led(), "OFF")])
@@ -68,7 +71,9 @@ def test_detect_defaults_to_hsv(client: TestClient) -> None:
 
 def test_compare(client: TestClient) -> None:
     body = post(client, "/api/v1/compare", png(lit_led())).json()
-    assert [r["method"] for r in body["results"]] == ["hsv", "template"]
+    methods = [r["method"] for r in body["results"]]
+    assert methods[:2] == ["hsv", "template"]
+    assert set(methods) <= {"hsv", "template", "knn"}
     assert body["skipped"]["yolo"] == "planned"
     assert "template" not in body["skipped"]
 
