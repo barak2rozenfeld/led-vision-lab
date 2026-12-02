@@ -12,6 +12,7 @@ from led_vision.detectors.base import (
 from led_vision.detectors.hsv import HSVDetector, HsvConfig, load_hsv_config
 from led_vision.detectors.registry import METHOD_CATALOG, build_detectors
 from led_vision.detectors.service import DetectionService, UnknownMethodError
+from led_vision.detectors.cnn import CNNDetector, CnnConfig, load_cnn_config
 from led_vision.detectors.knn import KNNDetector, KnnConfig, load_knn_config
 from led_vision.detectors.template import (
     TemplateConfig, TemplateDetector, load_template_config,
@@ -24,6 +25,14 @@ from led_vision.training.template_reference import (
 )
 from led_vision.training.train_knn import (
     build_matrix, load_training_config, save_model, train_knn,
+)
+from led_vision.models.cnn import CnnArch, LedCNN, preprocess_image
+from led_vision.training.train_cnn import (
+    CnnTrainingConfig,
+    build_tensor,
+    load_training_config as load_cnn_training_config,
+    save_model as save_cnn_model,
+    train_cnn,
 )
 
 REPO = Path(__file__).resolve().parents[2]
@@ -368,6 +377,111 @@ def test_load_knn_training_config() -> None:
     assert cfg.weights == "distance"
 
 
+# --- CNN model and detector -------------------------------------------------
+
+def test_preprocess_shape_and_range() -> None:
+    x = preprocess_image(lit_led(), work_size=32)
+    assert x.shape == (3, 32, 32)
+    assert x.dtype == np.float32
+    assert -1.01 <= float(x.min()) and float(x.max()) <= 1.01
+
+
+def test_cnn_model_forward_shape() -> None:
+    import torch
+
+    model = LedCNN(CnnArch(work_size=32, width=8))
+    out = model(torch.zeros(4, 3, 32, 32))
+    assert out.shape == (4, 2)
+
+
+def _cnn_config() -> CnnTrainingConfig:
+    return CnnTrainingConfig(
+        arch=CnnArch(work_size=32, width=8), epochs=25, batch_size=4, lr=5e-3, seed=0
+    )
+
+
+@pytest.fixture(scope="module")
+def cnn_detector(tmp_path_factory: pytest.TempPathFactory) -> CNNDetector:
+    cfg = _cnn_config()
+    train_imgs, train_lbl, val_imgs, val_lbl = _knn_training_set()
+    result = train_cnn(
+        build_tensor(train_imgs, cfg.arch), train_lbl,
+        build_tensor(val_imgs, cfg.arch), val_lbl, cfg,
+    )
+    model_path = tmp_path_factory.mktemp("model") / "cnn.pt"
+    save_cnn_model(model_path, result.model, {"val_accuracy": result.best_val_accuracy})
+    config_path = tmp_path_factory.mktemp("cfg") / "cnn.yaml"
+    config_path.write_text(f"model_path: {model_path.as_posix()}\n", encoding="utf-8")
+    return CNNDetector(load_cnn_config(config_path))
+
+
+def test_cnn_detects_and_rejects(cnn_detector: CNNDetector) -> None:
+    assert cnn_detector.is_ready
+    assert cnn_detector.detect(lit_led(color=(40, 40, 255))).state == "ON"
+    assert cnn_detector.detect(dark_led()).state == "OFF"
+
+
+def test_cnn_debug_and_no_bbox(cnn_detector: CNNDetector) -> None:
+    r = cnn_detector.detect(lit_led())
+    assert {"on_probability", "work_size", "width"} <= set(r.debug)
+    assert r.bbox is None
+    assert 0.0 <= r.confidence <= 1.0
+
+
+def test_cnn_handles_any_input_size(cnn_detector: CNNDetector) -> None:
+    assert cnn_detector.detect(cv2.resize(lit_led(), (640, 360))).state == "ON"
+
+
+def test_cnn_not_ready_without_model(tmp_path: Path) -> None:
+    config_path = tmp_path / "cnn.yaml"
+    config_path.write_text("model_path: missing_model.pt\n", encoding="utf-8")
+    detector = CNNDetector(load_cnn_config(config_path))
+    assert detector.is_ready is False
+    with pytest.raises(DetectorNotReadyError):
+        detector.detect(lit_led())
+
+
+def test_cnn_config_resolves_and_rejects(tmp_path: Path) -> None:
+    config_path = tmp_path / "cnn.yaml"
+    config_path.write_text("model_path: m.pt\n", encoding="utf-8")
+    cfg = load_cnn_config(config_path)
+    assert cfg.model_path == str((tmp_path / "m.pt").resolve())
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("nope: 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="nope"):
+        load_cnn_config(bad)
+    with pytest.raises(FileNotFoundError):
+        load_cnn_config(tmp_path / "missing.yaml")
+
+
+def test_cnn_default_config_not_ready_outside_repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert CNNDetector(CnnConfig()).is_ready is False
+
+
+def test_train_cnn_validates_input() -> None:
+    cfg = _cnn_config()
+    x = build_tensor([lit_led(), dark_led()], cfg.arch)
+    with pytest.raises(ValueError):
+        train_cnn(x[:0], [], x, ["ON", "OFF"], cfg)
+    bad_epochs = CnnTrainingConfig(arch=cfg.arch, epochs=0)
+    with pytest.raises(ValueError):
+        train_cnn(x, ["ON", "OFF"], x, ["ON", "OFF"], bad_epochs)
+
+
+def test_build_tensor_rejects_empty() -> None:
+    with pytest.raises(ValueError):
+        build_tensor([], CnnArch())
+
+
+def test_load_cnn_training_config() -> None:
+    cfg = load_cnn_training_config(REPO / "configs" / "training" / "cnn.yaml")
+    assert cfg.arch.work_size == 64
+    assert cfg.epochs >= 1 and cfg.batch_size >= 1
+
+
 # --- registry and service ---------------------------------------------------
 
 def test_service_lists_every_catalogued_method() -> None:
@@ -376,11 +490,12 @@ def test_service_lists_every_catalogued_method() -> None:
     assert set(states) == {m.id for m in METHOD_CATALOG}
     assert states["hsv"] == "ready"
     assert states["template"] == "ready"
-    assert states["cnn"] == "planned" and states["yolo"] == "planned"
-    # knn readiness depends on whether a trained model artifact is present on this machine
+    assert states["yolo"] == "planned"
+    # knn/cnn readiness depends on whether a trained artifact is present on this machine
     assert states["knn"] in {"ready", "not_trained"}
+    assert states["cnn"] in {"ready", "not_trained"}
     assert service.ready_methods()[:2] == ["hsv", "template"]
-    assert set(service.ready_methods()) <= {"hsv", "template", "knn"}
+    assert set(service.ready_methods()) <= {"hsv", "template", "knn", "cnn"}
 
 
 def test_service_errors() -> None:
@@ -400,7 +515,7 @@ def test_service_compare_runs_ready_methods_only() -> None:
     service = DetectionService(build_detectors(DETECTOR_CONFIGS))
     methods = [r.method for r in service.compare(lit_led())]
     assert methods[:2] == ["hsv", "template"]
-    assert set(methods) <= {"hsv", "template", "knn"}
+    assert set(methods) <= {"hsv", "template", "knn", "cnn"}
 
 
 # --- image decoding ---------------------------------------------------------

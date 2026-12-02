@@ -1,0 +1,13 @@
+# Training recipe for the small CNN. Kept small and CPU-friendly on purpose.
+arch:
+  work_size: 64   # images are resized to 64x64 before the network
+  width: 16       # channels of the first conv block (later blocks double it)
+
+epochs: 8
+batch_size: 128
+lr: 0.001
+weight_decay: 0.0001
+train_limit: 8000   # images drawn from the train split
+val_limit: 2000     # images drawn from the val split (K/epoch selection)
+model_out: artifacts/models/cnn_v001.pt
+seed: 0

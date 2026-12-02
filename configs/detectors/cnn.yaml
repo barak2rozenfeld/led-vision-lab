@@ -1,0 +1,3 @@
+# Small CNN detector. The checkpoint (large, gitignored) is produced by
+# scripts/train_cnn.py; until it exists the detector reports status "not_trained".
+model_path: ../../artifacts/models/cnn_v001.pt
