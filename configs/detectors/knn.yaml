@@ -1,0 +1,7 @@
+# KNN detector — points at a trained model produced by scripts/train_knn.py.
+# The model file is a generated artifact and is NOT committed to Git (see .gitignore),
+# so on a fresh clone this detector reports status "not_trained" until you train it:
+#   uv run python scripts/train_knn.py --dataset data/generated_20k
+# The feature configuration is stored inside the model, so it is not repeated here.
+
+model_path: ../../artifacts/models/knn_v001.pkl   # relative to this config file

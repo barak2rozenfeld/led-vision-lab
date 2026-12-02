@@ -1,0 +1,17 @@
+# KNN training configuration. Run on the TRAIN split; K is chosen on the VAL split.
+#   uv run python scripts/train_knn.py --dataset data/generated_20k
+
+feature:
+  work_size: 64          # image is resized to work_size x work_size before features
+  hist_bins: 8           # bins in the brightness (V) histogram feature
+  bright_v: 200          # a pixel counts as "bright" above this V
+  sat_v: 170             # thresholds for the "bright and saturated" (coloured LED) fraction
+  sat_s: 80
+  bg_kernel_frac: 0.25   # median-blur kernel for the local-background excess feature
+
+k_values: [1, 3, 5, 7, 9, 15, 25, 51]   # neighbours to try; best is picked on the val split
+weights: distance        # closer neighbours weigh more than far ones
+train_limit: 8000        # train images to fit on (balanced ON/OFF)
+val_limit: 3000          # val images to pick K on
+model_out: artifacts/models/knn_v001.pkl
+seed: 0

@@ -5,6 +5,7 @@ export const NOTEBOOKS = {
   dataset: { file: "01_dataset.ipynb", title: "Dataset notebook" },
   hsv: { file: "02_hsv_baseline.ipynb", title: "HSV baseline notebook" },
   template: { file: "03_template.ipynb", title: "Template detector notebook" },
+  knn: { file: "04_knn.ipynb", title: "KNN detector notebook" },
 } as const;
 
 export type NotebookId = keyof typeof NOTEBOOKS;

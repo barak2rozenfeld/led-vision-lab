@@ -41,6 +41,7 @@ export const METHODS: MethodInfo[] = [
     phase: "ML",
     blurb: "Hand-crafted colour and brightness features with nearest neighbours.",
     accent: "#fbbf24",
+    notebook: "knn",
   },
   {
     id: "cnn",
