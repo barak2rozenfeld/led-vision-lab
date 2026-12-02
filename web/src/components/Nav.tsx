@@ -8,6 +8,7 @@ const LINKS = [
   { href: "#dataset", label: "Dataset" },
   { href: "#compare", label: "Methods" },
   { href: "#notebooks", label: "Notebooks" },
+  { href: "#usecases", label: "Use Cases" },
   { href: "#about", label: "About" },
 ];
 

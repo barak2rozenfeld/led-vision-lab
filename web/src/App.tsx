@@ -8,6 +8,7 @@ import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
 import { Notebooks } from "./components/Notebooks";
 import { Rationale } from "./components/Rationale";
+import { UseCases } from "./components/UseCases";
 import { WebcamSection } from "./components/WebcamSection";
 import { useApiStatus } from "./hooks/useApiStatus";
 import { useBackendData } from "./hooks/useBackendData";
@@ -30,6 +31,7 @@ export default function App() {
         <DatasetExplorer stats={stats} onDetect={(sample) => setRequested({ ...sample })} />
         <CompareBoard benchmark={benchmark} methodStatus={methodStatus} />
         <Notebooks />
+        <UseCases />
         <About />
       </main>
       <Footer />

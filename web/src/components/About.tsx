@@ -62,7 +62,7 @@ export function About() {
   return (
     <Section
       id="about"
-      eyebrow="07 · About"
+      eyebrow="08 · About"
       title={
         <>
           The person <span className="text-on">behind the lab.</span>
