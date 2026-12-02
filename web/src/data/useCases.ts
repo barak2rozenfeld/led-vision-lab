@@ -29,6 +29,7 @@ export const IMPLEMENTED_METHODS: ReadonlySet<MethodId> = new Set<MethodId>([
   "hsv",
   "template",
   "knn",
+  "cnn",
 ]);
 
 export const USE_CASES: UseCase[] = [

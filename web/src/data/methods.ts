@@ -51,6 +51,7 @@ export const METHODS: MethodInfo[] = [
     phase: "DL",
     blurb: "Compact convolutional classifier trained on the synthetic dataset.",
     accent: "#fb7185",
+    notebook: "cnn",
   },
   {
     id: "yolo",
