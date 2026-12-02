@@ -7,6 +7,7 @@ const LINKS = [
   { href: "#webcam", label: "Webcam" },
   { href: "#dataset", label: "Dataset" },
   { href: "#compare", label: "Methods" },
+  { href: "#notebooks", label: "Notebooks" },
   { href: "#about", label: "About" },
 ];
 

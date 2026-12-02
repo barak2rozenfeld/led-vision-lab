@@ -6,6 +6,7 @@ import { DetectSection } from "./components/DetectSection";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
+import { Notebooks } from "./components/Notebooks";
 import { Rationale } from "./components/Rationale";
 import { WebcamSection } from "./components/WebcamSection";
 import { useApiStatus } from "./hooks/useApiStatus";
@@ -28,6 +29,7 @@ export default function App() {
         <WebcamSection source={source} methodStatus={methodStatus} />
         <DatasetExplorer stats={stats} onDetect={(sample) => setRequested({ ...sample })} />
         <CompareBoard benchmark={benchmark} methodStatus={methodStatus} />
+        <Notebooks />
         <About />
       </main>
       <Footer />
