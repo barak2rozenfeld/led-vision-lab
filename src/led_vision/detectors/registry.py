@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 from .base import LedDetector
+from .cnn import CNNDetector, load_cnn_config
 from .hsv import HSVDetector, load_hsv_config
 from .knn import KNNDetector, load_knn_config
 from .template import TemplateDetector, load_template_config
@@ -36,4 +37,5 @@ def build_detectors(detector_config_dir: Path) -> dict[str, LedDetector]:
         "hsv": HSVDetector(load_hsv_config(detector_config_dir / "hsv.yaml")),
         "template": TemplateDetector(load_template_config(detector_config_dir / "template.yaml")),
         "knn": KNNDetector(load_knn_config(detector_config_dir / "knn.yaml")),
+        "cnn": CNNDetector(load_cnn_config(detector_config_dir / "cnn.yaml")),
     }
