@@ -52,18 +52,27 @@ function UseCaseCard({ uc, index }: { uc: UseCase; index: number }) {
       viewport={{ once: true }}
       transition={{ delay: (index % 2) * 0.08 }}
       whileHover={{ y: -4 }}
-      className="glass relative flex flex-col overflow-hidden rounded-2xl p-5"
+      className="glass relative flex flex-col overflow-hidden rounded-2xl"
     >
-      <div
-        className="absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl"
-        style={{ backgroundColor: method.accent, opacity: 0.22 }}
-      />
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-bold text-white">{uc.title}</h3>
-        <span className="font-mono text-xs text-slate-600">
+      <div className="relative aspect-[16/9] overflow-hidden">
+        <img
+          src={uc.image}
+          alt={`${uc.title} — ${uc.example}`}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
+        <span className="absolute top-3 right-3 rounded-md bg-black/50 px-2 py-0.5 font-mono text-xs text-slate-300 backdrop-blur-sm">
           {String(index + 1).padStart(2, "0")}
         </span>
       </div>
+
+      <div className="relative flex flex-1 flex-col p-5">
+        <div
+          className="absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl"
+          style={{ backgroundColor: method.accent, opacity: 0.22 }}
+        />
+        <h3 className="text-lg font-bold text-white">{uc.title}</h3>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span
@@ -86,15 +95,19 @@ function UseCaseCard({ uc, index }: { uc: UseCase; index: number }) {
         )}
       </div>
 
-      <p className="mt-3 text-sm text-slate-400">{uc.context}</p>
-      <p className="mt-2 flex-1 text-sm text-slate-300">
-        <span className="font-semibold text-white">Why this model: </span>
-        {uc.why}
-      </p>
+        <p className="mt-3 text-sm text-slate-400">{uc.context}</p>
+        <p className="mt-2 text-xs text-slate-500 italic">Real example: {uc.example}</p>
+        <p className="mt-3 flex-1 text-sm text-slate-300">
+          <span className="font-semibold text-white">Why this model: </span>
+          {uc.why}
+        </p>
 
-      <div className="mt-4 rounded-xl border border-white/5 bg-black/20 p-3">
-        <p className="mb-2 font-mono text-[10px] tracking-widest text-slate-500 uppercase">Pipeline</p>
-        <BlockDiagram nodes={uc.diagram} accent={method.accent} />
+        <div className="mt-4 rounded-xl border border-white/5 bg-black/20 p-3">
+          <p className="mb-2 font-mono text-[10px] tracking-widest text-slate-500 uppercase">
+            Pipeline
+          </p>
+          <BlockDiagram nodes={uc.diagram} accent={method.accent} />
+        </div>
       </div>
     </motion.article>
   );
@@ -116,8 +129,9 @@ export function UseCases() {
         </h2>
         <p className="mt-4 text-lg text-slate-400">
           There is no single best detector — the right one depends on the camera, the lighting and how many
-          LEDs you need to find. Each scenario below maps to the method that fits it, with a block diagram of
-          the pipeline. Methods not yet implemented in the lab are marked as planned.
+          LEDs you need to find. Each scenario below pairs a real-world example with the method that fits it,
+          a short rationale and a block diagram of the pipeline. Methods not yet implemented in the lab are
+          marked as planned.
         </p>
       </motion.div>
 
