@@ -19,10 +19,10 @@
         }
       },
       "latency": {
-        "mean_ms": 6.111,
-        "p50_ms": 4.265,
-        "p95_ms": 14.605,
-        "max_ms": 82.581
+        "mean_ms": 4.231,
+        "p50_ms": 3.054,
+        "p95_ms": 9.73,
+        "max_ms": 79.302
       },
       "by_difficulty": {
         "easy": {
@@ -185,10 +185,10 @@
         }
       },
       "latency": {
-        "mean_ms": 0.545,
-        "p50_ms": 0.361,
-        "p95_ms": 1.196,
-        "max_ms": 10.984
+        "mean_ms": 0.35,
+        "p50_ms": 0.312,
+        "p95_ms": 0.608,
+        "max_ms": 2.303
       },
       "by_difficulty": {
         "easy": {
@@ -351,10 +351,10 @@
         }
       },
       "latency": {
-        "mean_ms": 5.361,
-        "p50_ms": 4.317,
-        "p95_ms": 10.841,
-        "max_ms": 138.204
+        "mean_ms": 3.307,
+        "p50_ms": 2.707,
+        "p95_ms": 5.34,
+        "max_ms": 118.758
       },
       "by_difficulty": {
         "easy": {
@@ -499,6 +499,172 @@
         "count": 78,
         "predicted_on": 31
       }
+    },
+    "cnn": {
+      "overall": {
+        "n": 3000,
+        "accuracy": 0.719,
+        "precision": 0.7725,
+        "recall": 0.6128,
+        "f1": 0.6834,
+        "false_on": 268,
+        "false_off": 575,
+        "confusion": {
+          "tp": 910,
+          "tn": 1247,
+          "fp": 268,
+          "fn": 575
+        }
+      },
+      "latency": {
+        "mean_ms": 3.056,
+        "p50_ms": 2.681,
+        "p95_ms": 5.27,
+        "max_ms": 31.324
+      },
+      "by_difficulty": {
+        "easy": {
+          "n": 744,
+          "accuracy": 0.8522,
+          "precision": 0.865,
+          "recall": 0.8373,
+          "f1": 0.8509,
+          "false_on": 49,
+          "false_off": 61,
+          "confusion": {
+            "tp": 314,
+            "tn": 320,
+            "fp": 49,
+            "fn": 61
+          }
+        },
+        "extreme": {
+          "n": 451,
+          "accuracy": 0.5543,
+          "precision": 0.504,
+          "recall": 0.3119,
+          "f1": 0.3853,
+          "false_on": 62,
+          "false_off": 139,
+          "confusion": {
+            "tp": 63,
+            "tn": 187,
+            "fp": 62,
+            "fn": 139
+          }
+        },
+        "hard": {
+          "n": 751,
+          "accuracy": 0.6178,
+          "precision": 0.6862,
+          "recall": 0.4362,
+          "f1": 0.5333,
+          "false_on": 75,
+          "false_off": 212,
+          "confusion": {
+            "tp": 164,
+            "tn": 300,
+            "fp": 75,
+            "fn": 212
+          }
+        },
+        "medium": {
+          "n": 1054,
+          "accuracy": 0.7676,
+          "precision": 0.8182,
+          "recall": 0.6936,
+          "f1": 0.7508,
+          "false_on": 82,
+          "false_off": 163,
+          "confusion": {
+            "tp": 369,
+            "tn": 440,
+            "fp": 82,
+            "fn": 163
+          }
+        }
+      },
+      "by_background_family": {
+        "enclosure": {
+          "n": 372,
+          "accuracy": 0.707,
+          "precision": 0.7851,
+          "recall": 0.5337,
+          "f1": 0.6355,
+          "false_on": 26,
+          "false_off": 83,
+          "confusion": {
+            "tp": 95,
+            "tn": 168,
+            "fp": 26,
+            "fn": 83
+          }
+        },
+        "metal": {
+          "n": 188,
+          "accuracy": 0.7819,
+          "precision": 0.7778,
+          "recall": 0.8021,
+          "f1": 0.7897,
+          "false_on": 22,
+          "false_off": 19,
+          "confusion": {
+            "tp": 77,
+            "tn": 70,
+            "fp": 22,
+            "fn": 19
+          }
+        },
+        "pcb": {
+          "n": 1979,
+          "accuracy": 0.718,
+          "precision": 0.7721,
+          "recall": 0.6134,
+          "f1": 0.6837,
+          "false_on": 178,
+          "false_off": 380,
+          "confusion": {
+            "tp": 603,
+            "tn": 818,
+            "fp": 178,
+            "fn": 380
+          }
+        },
+        "plastic": {
+          "n": 274,
+          "accuracy": 0.7518,
+          "precision": 0.8837,
+          "recall": 0.5672,
+          "f1": 0.6909,
+          "false_on": 10,
+          "false_off": 58,
+          "confusion": {
+            "tp": 76,
+            "tn": 130,
+            "fp": 10,
+            "fn": 58
+          }
+        },
+        "studio": {
+          "n": 187,
+          "accuracy": 0.6417,
+          "precision": 0.6484,
+          "recall": 0.6277,
+          "f1": 0.6378,
+          "false_on": 32,
+          "false_off": 35,
+          "confusion": {
+            "tp": 59,
+            "tn": 61,
+            "fp": 32,
+            "fn": 35
+          }
+        }
+      },
+      "distractor_scenes": {
+        "count": 78,
+        "predicted_on": 41
+      }
     }
   },
   "dataset": "generated_20k",
@@ -506,8 +672,8 @@
   "image_size": 128,
   "subset_seed": null,
   "provenance": {
-    "generated_at": "2026-12-02T16:33:18+00:00",
-    "git_commit": "aa51a8bb5",
+    "generated_at": "2026-12-02T21:45:55+00:00",
+    "git_commit": "e0f4c4166",
     "git_dirty": true,
     "machine": "Windows AMD64 \u00b7 Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
     "python": "3.13.7"
