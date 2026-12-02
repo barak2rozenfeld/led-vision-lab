@@ -36,6 +36,9 @@ artifacts/models/*.pt
 artifacts/models/*.pkl
 artifacts/models/*.onnx
 
+# Dataset archives built for release upload (hosted as GitHub Release assets, not in Git)
+artifacts/*.zip
+
 # Benchmark outputs — only the published summary (served by the API and bundled in the UI) is committed
 artifacts/benchmarks/*.json
 artifacts/benchmarks/*.csv
