@@ -110,6 +110,7 @@ Every statistic shown in the UI or served by the API is computed by a script and
 | Dataset composition (scenes, ON/OFF, splits, backgrounds, difficulty) | `scripts/compute_dataset_stats.py --dataset data/generated_20k` — counts `metadata.csv` | `artifacts/dataset/stats.json` |
 | Detector accuracy, F1, false ON/OFF, latency, per-difficulty and per-surface breakdowns | `scripts/run_benchmark.py --dataset data/generated_20k --split test` | `artifacts/benchmarks/summary.json` |
 | HSV thresholds | `scripts/calibrate_hsv.py --dataset data/generated_20k` — grid search on the **train** split only | `configs/detectors/hsv.yaml` |
+| Template references (mean ON/OFF) + threshold | `scripts/build_template_references.py --dataset data/generated_20k` — averages the **train** split only | `configs/detectors/template/` + `configs/detectors/template.yaml` |
 | Error analysis grids | `scripts/error_gallery.py --dataset data/generated_20k --split val` | `artifacts/benchmarks/errors_*.jpg` |
 
 The test split is never used for calibration or training. The two JSON reports are committed, so the UI shows measured numbers even without the API.
@@ -122,6 +123,7 @@ Each notebook clones the repo, generates the 20K dataset from the same seed (a f
 |----------|--------|---|
 | [`01_dataset.ipynb`](notebooks/01_dataset.ipynb) | Generation, composition, ON/OFF balance per difficulty, reproducibility check, sample grid | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/01_dataset.ipynb) |
 | [`02_hsv_baseline.ipynb`](notebooks/02_hsv_baseline.ipynb) | HSV algorithm with intermediate maps, train-split calibration, test benchmark, error analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/02_hsv_baseline.ipynb) |
+| [`03_template.ipynb`](notebooks/03_template.ipynb) | Template / image-difference baseline: averaged ON/OFF references, matched filter, test benchmark next to HSV, error analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/03_template.ipynb) |
 
 To run them locally:
 

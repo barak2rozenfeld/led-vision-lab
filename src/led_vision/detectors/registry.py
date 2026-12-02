@@ -7,6 +7,7 @@ from typing import Literal
 
 from .base import LedDetector
 from .hsv import HSVDetector, load_hsv_config
+from .template import TemplateDetector, load_template_config
 
 MethodStatus = Literal["ready", "not_trained", "planned"]
 
@@ -32,4 +33,5 @@ def build_detectors(detector_config_dir: Path) -> dict[str, LedDetector]:
     """Instantiate every implemented detector. Methods not listed here are 'planned'."""
     return {
         "hsv": HSVDetector(load_hsv_config(detector_config_dir / "hsv.yaml")),
+        "template": TemplateDetector(load_template_config(detector_config_dir / "template.yaml")),
     }

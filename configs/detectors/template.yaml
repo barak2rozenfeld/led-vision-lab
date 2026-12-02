@@ -1,0 +1,12 @@
+# Template / image-difference baseline.
+# References (on.png, off.png) are the pixel-wise mean of the TRAIN split's ON and OFF
+# images, and on_threshold is swept on the TRAIN split — never on test. Rebuild with:
+#   uv run python scripts/build_template_references.py --dataset data/generated_20k --write
+
+work_size: 64                # image is resized to work_size x work_size first
+on_ref: template/on.png      # mean of train ON images (path relative to this file)
+off_ref: template/off.png    # mean of train OFF images
+on_threshold: -16.0            # matched-filter projection above which the LED is ON
+confidence_scale: 6.0        # softness of the confidence curve around the threshold
+response_min_frac: 0.35      # bbox: keep response pixels above this fraction of the peak
+min_area_frac: 0.001         # bbox: ignore response blobs smaller than this fraction

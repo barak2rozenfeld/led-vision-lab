@@ -29,8 +29,9 @@ export const METHODS: MethodInfo[] = [
     family: "Classical CV",
     training: false,
     phase: "Baseline",
-    blurb: "Compares the ROI against ON/OFF reference images.",
+    blurb: "Matched filter against averaged ON/OFF reference images from the train split.",
     accent: "#a78bfa",
+    notebook: "template",
   },
   {
     id: "knn",

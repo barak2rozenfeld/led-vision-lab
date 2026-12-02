@@ -12,8 +12,14 @@ from led_vision.detectors.base import (
 from led_vision.detectors.hsv import HSVDetector, HsvConfig, load_hsv_config
 from led_vision.detectors.registry import METHOD_CATALOG, build_detectors
 from led_vision.detectors.service import DetectionService, UnknownMethodError
+from led_vision.detectors.template import (
+    TemplateConfig, TemplateDetector, load_template_config,
+)
 from led_vision.preprocessing.image_io import ImageTooLargeError, InvalidImageError, decode_image
 from led_vision.training.hsv_calibration import calibrate_hsv, update_yaml_values
+from led_vision.training.template_reference import (
+    build_references, calibrate_threshold, detector_from_references,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 DETECTOR_CONFIGS = REPO / "configs" / "detectors"
@@ -161,6 +167,94 @@ def test_update_yaml_values_keeps_comments(tmp_path: Path) -> None:
         update_yaml_values(path, {"missing": 1.0})
 
 
+# --- Template detector ------------------------------------------------------
+
+def _template_train() -> list[tuple[bool, np.ndarray]]:
+    """A small, varied ON/OFF set so the averaged references are meaningful.
+
+    OFF images are dark boards: a global matched filter has no local-background notion,
+    so a uniformly bright frame would score like a lit LED (a real limitation measured on
+    the full dataset, not something this happy-path fixture should exercise).
+    """
+    images: list[tuple[bool, np.ndarray]] = []
+    for color in [(40, 40, 255), (40, 255, 40), (255, 180, 40), (255, 255, 255)]:
+        images.extend((True, lit_led(color=color)) for _ in range(4))
+    images.extend((False, dark_led()) for _ in range(16))
+    return images
+
+
+@pytest.fixture(scope="module")
+def template() -> TemplateDetector:
+    cfg = TemplateConfig(work_size=64)
+    images = _template_train()
+    detector = detector_from_references(build_references(images, cfg.work_size), cfg)
+    detector.config.on_threshold = calibrate_threshold(images, detector).on_threshold
+    return detector
+
+
+def test_template_detects_and_rejects(template: TemplateDetector) -> None:
+    on = template.detect(lit_led(color=(40, 40, 255)))
+    assert on.state == "ON"
+    assert on.bbox is not None
+    off = template.detect(dark_led())
+    assert off.state == "OFF"
+    assert off.bbox is None
+
+
+def test_template_handles_any_input_size(template: TemplateDetector) -> None:
+    assert template.detect(cv2.resize(lit_led(), (640, 360))).state == "ON"
+
+
+def test_template_debug_and_explain(template: TemplateDetector) -> None:
+    debug = template.detect(lit_led()).debug
+    assert {"score", "threshold", "peak_response"} <= set(debug)
+    maps = template.explain(lit_led(256))
+    size = template.config.work_size
+    assert set(maps) == {"input", "on_ref", "off_ref", "template", "delta", "response"}
+    assert maps["response"].shape == (size, size)
+
+
+def test_template_not_ready_without_references() -> None:
+    detector = TemplateDetector(TemplateConfig(on_ref="missing_on.png", off_ref="missing_off.png"))
+    assert detector.is_ready is False
+    with pytest.raises(DetectorNotReadyError):
+        detector.detect(lit_led())
+
+
+def test_template_config_resolves_and_rejects(tmp_path: Path) -> None:
+    path = tmp_path / "template.yaml"
+    path.write_text("work_size: 32\non_ref: a.png\noff_ref: b.png\n", encoding="utf-8")
+    cfg = load_template_config(path)
+    assert cfg.work_size == 32
+    assert cfg.on_ref == str((tmp_path / "a.png").resolve())
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("nope: 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="nope"):
+        load_template_config(bad)
+    with pytest.raises(FileNotFoundError):
+        load_template_config(tmp_path / "missing.yaml")
+
+
+def test_template_config_loads_committed_references() -> None:
+    detector = TemplateDetector(load_template_config(DETECTOR_CONFIGS / "template.yaml"))
+    assert detector.is_ready
+
+
+def test_build_references_needs_both_classes() -> None:
+    with pytest.raises(ValueError):
+        build_references([], 32)
+    with pytest.raises(ValueError, match="ON and OFF"):
+        build_references([(True, lit_led())], 32)
+
+
+def test_template_calibration_separates_lit_from_dark() -> None:
+    images = _template_train()
+    detector = detector_from_references(build_references(images, 64), TemplateConfig(work_size=64))
+    assert calibrate_threshold(images, detector).accuracy == 1.0
+    with pytest.raises(ValueError):
+        calibrate_threshold([], detector)
+
+
 # --- registry and service ---------------------------------------------------
 
 def test_service_lists_every_catalogued_method() -> None:
@@ -168,7 +262,8 @@ def test_service_lists_every_catalogued_method() -> None:
     states = {m.info.id: m.status for m in service.methods()}
     assert set(states) == {m.id for m in METHOD_CATALOG}
     assert states["hsv"] == "ready"
-    assert service.ready_methods() == ["hsv"]
+    assert states["template"] == "ready"
+    assert service.ready_methods() == ["hsv", "template"]
 
 
 def test_service_errors() -> None:
@@ -186,7 +281,7 @@ def test_service_rejects_uncatalogued_detector() -> None:
 
 def test_service_compare_runs_ready_methods_only() -> None:
     service = DetectionService(build_detectors(DETECTOR_CONFIGS))
-    assert [r.method for r in service.compare(lit_led())] == ["hsv"]
+    assert [r.method for r in service.compare(lit_led())] == ["hsv", "template"]
 
 
 # --- image decoding ---------------------------------------------------------
