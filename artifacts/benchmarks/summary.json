@@ -19,10 +19,10 @@
         }
       },
       "latency": {
-        "mean_ms": 4.066,
-        "p50_ms": 2.978,
-        "p95_ms": 9.159,
-        "max_ms": 32.152
+        "mean_ms": 4.328,
+        "p50_ms": 3.187,
+        "p95_ms": 10.263,
+        "max_ms": 51.906
       },
       "by_difficulty": {
         "easy": {
@@ -167,6 +167,172 @@
         "count": 78,
         "predicted_on": 44
       }
+    },
+    "template": {
+      "overall": {
+        "n": 3000,
+        "accuracy": 0.5583,
+        "precision": 0.5604,
+        "recall": 0.4997,
+        "f1": 0.5283,
+        "false_on": 582,
+        "false_off": 743,
+        "confusion": {
+          "tp": 742,
+          "tn": 933,
+          "fp": 582,
+          "fn": 743
+        }
+      },
+      "latency": {
+        "mean_ms": 0.375,
+        "p50_ms": 0.304,
+        "p95_ms": 0.574,
+        "max_ms": 5.164
+      },
+      "by_difficulty": {
+        "easy": {
+          "n": 744,
+          "accuracy": 0.5753,
+          "precision": 0.5663,
+          "recall": 0.672,
+          "f1": 0.6146,
+          "false_on": 193,
+          "false_off": 123,
+          "confusion": {
+            "tp": 252,
+            "tn": 176,
+            "fp": 193,
+            "fn": 123
+          }
+        },
+        "extreme": {
+          "n": 451,
+          "accuracy": 0.5299,
+          "precision": 0.4306,
+          "recall": 0.1535,
+          "f1": 0.2263,
+          "false_on": 41,
+          "false_off": 171,
+          "confusion": {
+            "tp": 31,
+            "tn": 208,
+            "fp": 41,
+            "fn": 171
+          }
+        },
+        "hard": {
+          "n": 751,
+          "accuracy": 0.5499,
+          "precision": 0.5848,
+          "recall": 0.3484,
+          "f1": 0.4367,
+          "false_on": 93,
+          "false_off": 245,
+          "confusion": {
+            "tp": 131,
+            "tn": 282,
+            "fp": 93,
+            "fn": 245
+          }
+        },
+        "medium": {
+          "n": 1054,
+          "accuracy": 0.5645,
+          "precision": 0.5626,
+          "recall": 0.6165,
+          "f1": 0.5883,
+          "false_on": 255,
+          "false_off": 204,
+          "confusion": {
+            "tp": 328,
+            "tn": 267,
+            "fp": 255,
+            "fn": 204
+          }
+        }
+      },
+      "by_background_family": {
+        "enclosure": {
+          "n": 372,
+          "accuracy": 0.5054,
+          "precision": 0.475,
+          "recall": 0.3202,
+          "f1": 0.3826,
+          "false_on": 63,
+          "false_off": 121,
+          "confusion": {
+            "tp": 57,
+            "tn": 131,
+            "fp": 63,
+            "fn": 121
+          }
+        },
+        "metal": {
+          "n": 188,
+          "accuracy": 0.5851,
+          "precision": 0.575,
+          "recall": 0.7188,
+          "f1": 0.6389,
+          "false_on": 51,
+          "false_off": 27,
+          "confusion": {
+            "tp": 69,
+            "tn": 41,
+            "fp": 51,
+            "fn": 27
+          }
+        },
+        "pcb": {
+          "n": 1979,
+          "accuracy": 0.5619,
+          "precision": 0.567,
+          "recall": 0.4995,
+          "f1": 0.5311,
+          "false_on": 375,
+          "false_off": 492,
+          "confusion": {
+            "tp": 491,
+            "tn": 621,
+            "fp": 375,
+            "fn": 492
+          }
+        },
+        "plastic": {
+          "n": 274,
+          "accuracy": 0.6204,
+          "precision": 0.6667,
+          "recall": 0.4478,
+          "f1": 0.5357,
+          "false_on": 30,
+          "false_off": 74,
+          "confusion": {
+            "tp": 60,
+            "tn": 110,
+            "fp": 30,
+            "fn": 74
+          }
+        },
+        "studio": {
+          "n": 187,
+          "accuracy": 0.508,
+          "precision": 0.5078,
+          "recall": 0.6915,
+          "f1": 0.5856,
+          "false_on": 63,
+          "false_off": 29,
+          "confusion": {
+            "tp": 65,
+            "tn": 30,
+            "fp": 63,
+            "fn": 29
+          }
+        }
+      },
+      "distractor_scenes": {
+        "count": 78,
+        "predicted_on": 38
+      }
     }
   },
   "dataset": "generated_20k",
@@ -174,9 +340,9 @@
   "image_size": 128,
   "subset_seed": null,
   "provenance": {
-    "generated_at": "2026-11-23T12:12:32+00:00",
-    "git_commit": "2b749a56d",
-    "git_dirty": false,
+    "generated_at": "2026-12-02T07:22:55+00:00",
+    "git_commit": "7a6d31c5c",
+    "git_dirty": true,
     "machine": "Windows AMD64 \u00b7 Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
     "python": "3.13.7"
   }

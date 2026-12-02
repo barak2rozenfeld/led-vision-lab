@@ -43,12 +43,12 @@ def post(client: TestClient, path: str, data: bytes, content_type: str = "image/
 def test_health(client: TestClient) -> None:
     body = client.get("/api/v1/health").json()
     assert body["status"] == "ok"
-    assert body["ready_methods"] == ["hsv"]
+    assert body["ready_methods"] == ["hsv", "template"]
 
 
 def test_methods_report_status(client: TestClient) -> None:
     methods = {m["id"]: m["status"] for m in client.get("/api/v1/methods").json()}
-    assert methods == {"hsv": "ready", "template": "planned", "knn": "planned",
+    assert methods == {"hsv": "ready", "template": "ready", "knn": "planned",
                        "cnn": "planned", "yolo": "planned"}
 
 
@@ -68,8 +68,9 @@ def test_detect_defaults_to_hsv(client: TestClient) -> None:
 
 def test_compare(client: TestClient) -> None:
     body = post(client, "/api/v1/compare", png(lit_led())).json()
-    assert [r["method"] for r in body["results"]] == ["hsv"]
+    assert [r["method"] for r in body["results"]] == ["hsv", "template"]
     assert body["skipped"]["yolo"] == "planned"
+    assert "template" not in body["skipped"]
 
 
 @pytest.mark.parametrize("data, content_type, form, status", [
