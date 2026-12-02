@@ -16,3 +16,10 @@ export const DIFFICULTY_COLOR: Record<string, string> = {
 };
 
 export const DIFFICULTY_ORDER = ["easy", "medium", "hard", "extreme"] as const;
+
+/** Full 20k evaluation dataset, published as a GitHub Release asset (not stored in Git). */
+export const DATASET_DOWNLOAD = {
+  url: "https://github.com/barak2rozenfeld/led-vision-lab/releases/download/dataset-20k/generated_20k.zip",
+  size: "~340 MB",
+  images: "40,000 images",
+} as const;

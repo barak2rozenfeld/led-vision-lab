@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ScanLine, X } from "lucide-react";
+import { Download, ScanLine, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { DIFFICULTY_COLOR, DIFFICULTY_ORDER, FAMILY_COLOR } from "../data/dataset";
+import { DATASET_DOWNLOAD, DIFFICULTY_COLOR, DIFFICULTY_ORDER, FAMILY_COLOR } from "../data/dataset";
 import { BACKGROUND_FAMILY, SAMPLES, prettyLabel } from "../data/samples";
 import type { Sourced } from "../hooks/useBackendData";
 import type { DatasetStats, Sample } from "../types";
@@ -178,6 +178,22 @@ export function DatasetExplorer({
           command={`uv run python scripts/compute_dataset_stats.py --dataset data/${s.dataset}`}
           notebook="dataset"
         />
+      </div>
+
+      <div className="mb-10 flex flex-col items-start gap-4 rounded-2xl border border-on/20 bg-on/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-white">Download the full dataset</p>
+          <p className="mt-1 text-xs text-slate-400">
+            The complete 20k evaluation set · {DATASET_DOWNLOAD.images} · {DATASET_DOWNLOAD.size} ZIP. Or
+            regenerate it from the seed with the command above / the dataset notebook — it is byte-for-byte reproducible.
+          </p>
+        </div>
+        <a
+          href={DATASET_DOWNLOAD.url}
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-on px-5 py-3 font-semibold text-ink-950 transition hover:brightness-110"
+        >
+          <Download size={18} /> Download ZIP
+        </a>
       </div>
       </>
       )}
