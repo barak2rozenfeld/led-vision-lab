@@ -7,7 +7,10 @@ import numpy as np
 import pytest
 
 from led_vision.detectors.base import (
-    DetectionResult, DetectorNotReadyError, LedDetector, Prediction,
+    DetectionResult,
+    DetectorNotReadyError,
+    LedDetector,
+    Prediction,
 )
 from led_vision.detectors.hsv import HSVDetector, HsvConfig, load_hsv_config
 from led_vision.detectors.registry import METHOD_CATALOG, build_detectors
@@ -15,16 +18,31 @@ from led_vision.detectors.service import DetectionService, UnknownMethodError
 from led_vision.detectors.cnn import CNNDetector, CnnConfig, load_cnn_config
 from led_vision.detectors.knn import KNNDetector, KnnConfig, load_knn_config
 from led_vision.detectors.template import (
-    TemplateConfig, TemplateDetector, load_template_config,
+    TemplateConfig,
+    TemplateDetector,
+    load_template_config,
 )
-from led_vision.features.image_features import FeatureConfig, extract_features, feature_names
-from led_vision.preprocessing.image_io import ImageTooLargeError, InvalidImageError, decode_image
+from led_vision.features.image_features import (
+    FeatureConfig,
+    extract_features,
+    feature_names,
+)
+from led_vision.preprocessing.image_io import (
+    ImageTooLargeError,
+    InvalidImageError,
+    decode_image,
+)
 from led_vision.training.hsv_calibration import calibrate_hsv, update_yaml_values
 from led_vision.training.template_reference import (
-    build_references, calibrate_threshold, detector_from_references,
+    build_references,
+    calibrate_threshold,
+    detector_from_references,
 )
 from led_vision.training.train_knn import (
-    build_matrix, load_training_config, save_model, train_knn,
+    build_matrix,
+    load_training_config,
+    save_model,
+    train_knn,
 )
 from led_vision.models.cnn import CnnArch, LedCNN, preprocess_image
 from led_vision.training.train_cnn import (
@@ -45,7 +63,9 @@ def lit_led(size: int = 128, color: tuple[int, int, int] = (40, 40, 255)) -> np.
     yy, xx = np.mgrid[:size, :size]
     d2 = (xx - size // 2) ** 2 + (yy - size // 2) ** 2
     glow = np.exp(-d2 / (2 * (size * 0.12) ** 2))[..., None]
-    img = np.clip(img + glow * np.array(color, np.float64) * 0.8, 0, 255).astype(np.uint8)
+    img = np.clip(img + glow * np.array(color, np.float64) * 0.8, 0, 255).astype(
+        np.uint8
+    )
     cv2.circle(img, (size // 2, size // 2), size // 14, (255, 255, 255), -1)
     return img
 
@@ -72,6 +92,7 @@ class _Fixed(LedDetector):
 
 # --- base interface ---------------------------------------------------------
 
+
 def test_base_times_and_clips_confidence() -> None:
     r = _Fixed().detect(np.zeros((16, 16, 3), np.uint8))
     assert isinstance(r, DetectionResult)
@@ -80,11 +101,14 @@ def test_base_times_and_clips_confidence() -> None:
     assert r.runtime_ms >= 0
 
 
-@pytest.mark.parametrize("image", [
-    np.zeros((16, 16), np.uint8),          # grayscale
-    np.zeros((16, 16, 3), np.float32),     # wrong dtype
-    np.zeros((4, 4, 3), np.uint8),         # too small
-])
+@pytest.mark.parametrize(
+    "image",
+    [
+        np.zeros((16, 16), np.uint8),  # grayscale
+        np.zeros((16, 16, 3), np.float32),  # wrong dtype
+        np.zeros((4, 4, 3), np.uint8),  # too small
+    ],
+)
 def test_base_rejects_bad_images(image: np.ndarray) -> None:
     with pytest.raises(ValueError):
         _Fixed().detect(image)
@@ -96,6 +120,7 @@ def test_base_refuses_when_not_ready() -> None:
 
 
 # --- HSV detector -----------------------------------------------------------
+
 
 @pytest.fixture(scope="module")
 def hsv() -> HSVDetector:
@@ -154,12 +179,21 @@ def test_hsv_defaults_are_valid() -> None:
 
 # --- calibration ------------------------------------------------------------
 
+
 def test_calibration_separates_lit_from_dark() -> None:
-    images = [(True, lit_led()), (True, lit_led(color=(40, 255, 40))), (False, dark_led()),
-              (False, np.full((128, 128, 3), 200, np.uint8))]
+    images = [
+        (True, lit_led()),
+        (True, lit_led(color=(40, 255, 40))),
+        (False, dark_led()),
+        (False, np.full((128, 128, 3), 200, np.uint8)),
+    ]
     seen: list[float] = []
-    result = calibrate_hsv(images, HsvConfig(), grid={"halo_weight": [0.0, 1.0]},
-                           progress=lambda t: seen.append(t.accuracy))
+    result = calibrate_hsv(
+        images,
+        HsvConfig(),
+        grid={"halo_weight": [0.0, 1.0]},
+        progress=lambda t: seen.append(t.accuracy),
+    )
     assert result.best.accuracy == 1.0
     assert len(result.trials) == len(seen) == 2
     assert set(result.best_params()) == {"halo_weight", "on_threshold"}
@@ -174,14 +208,20 @@ def test_calibration_rejects_bad_input() -> None:
 
 def test_update_yaml_values_keeps_comments(tmp_path: Path) -> None:
     path = tmp_path / "hsv.yaml"
-    path.write_text("# header\nv_min: 80   # keep me\non_threshold: 90.0\n", encoding="utf-8")
+    path.write_text(
+        "# header\nv_min: 80   # keep me\non_threshold: 90.0\n", encoding="utf-8"
+    )
     update_yaml_values(path, {"on_threshold": 100.0})
-    assert path.read_text(encoding="utf-8") == "# header\nv_min: 80   # keep me\non_threshold: 100.0\n"
+    assert (
+        path.read_text(encoding="utf-8")
+        == "# header\nv_min: 80   # keep me\non_threshold: 100.0\n"
+    )
     with pytest.raises(ValueError):
         update_yaml_values(path, {"missing": 1.0})
 
 
 # --- Template detector ------------------------------------------------------
+
 
 def _template_train() -> list[tuple[bool, np.ndarray]]:
     """A small, varied ON/OFF set so the averaged references are meaningful.
@@ -229,7 +269,9 @@ def test_template_debug_and_explain(template: TemplateDetector) -> None:
 
 
 def test_template_not_ready_without_references() -> None:
-    detector = TemplateDetector(TemplateConfig(on_ref="missing_on.png", off_ref="missing_off.png"))
+    detector = TemplateDetector(
+        TemplateConfig(on_ref="missing_on.png", off_ref="missing_off.png")
+    )
     assert detector.is_ready is False
     with pytest.raises(DetectorNotReadyError):
         detector.detect(lit_led())
@@ -250,7 +292,9 @@ def test_template_config_resolves_and_rejects(tmp_path: Path) -> None:
 
 
 def test_template_config_loads_committed_references() -> None:
-    detector = TemplateDetector(load_template_config(DETECTOR_CONFIGS / "template.yaml"))
+    detector = TemplateDetector(
+        load_template_config(DETECTOR_CONFIGS / "template.yaml")
+    )
     assert detector.is_ready
 
 
@@ -263,13 +307,16 @@ def test_build_references_needs_both_classes() -> None:
 
 def test_template_calibration_separates_lit_from_dark() -> None:
     images = _template_train()
-    detector = detector_from_references(build_references(images, 64), TemplateConfig(work_size=64))
+    detector = detector_from_references(
+        build_references(images, 64), TemplateConfig(work_size=64)
+    )
     assert calibrate_threshold(images, detector).accuracy == 1.0
     with pytest.raises(ValueError):
         calibrate_threshold([], detector)
 
 
 # --- KNN features and detector ----------------------------------------------
+
 
 def test_feature_vector_shape_and_range() -> None:
     cfg = FeatureConfig()
@@ -288,11 +335,18 @@ def test_features_separate_lit_from_dark() -> None:
     assert lit[names.index("bright_frac")] > dark[names.index("bright_frac")]
 
 
-def _knn_training_set() -> tuple[list[np.ndarray], list[str], list[np.ndarray], list[str]]:
+def _knn_training_set() -> (
+    tuple[list[np.ndarray], list[str], list[np.ndarray], list[str]]
+):
     on = [(40, 40, 255), (40, 255, 40), (255, 180, 40), (0, 200, 255)]
     train_imgs = [lit_led(color=c) for c in on] + [dark_led() for _ in range(4)]
     train_lbl = ["ON"] * 4 + ["OFF"] * 4
-    val_imgs = [lit_led(color=(40, 40, 255)), lit_led(color=(40, 255, 40)), dark_led(), dark_led()]
+    val_imgs = [
+        lit_led(color=(40, 40, 255)),
+        lit_led(color=(40, 255, 40)),
+        dark_led(),
+        dark_led(),
+    ]
     val_lbl = ["ON", "ON", "OFF", "OFF"]
     return train_imgs, train_lbl, val_imgs, val_lbl
 
@@ -302,8 +356,12 @@ def knn_detector(tmp_path_factory: pytest.TempPathFactory) -> KNNDetector:
     cfg = FeatureConfig(work_size=64)
     train_imgs, train_lbl, val_imgs, val_lbl = _knn_training_set()
     result = train_knn(
-        build_matrix(train_imgs, cfg), train_lbl,
-        build_matrix(val_imgs, cfg), val_lbl, k_values=[1, 3], weights="distance",
+        build_matrix(train_imgs, cfg),
+        train_lbl,
+        build_matrix(val_imgs, cfg),
+        val_lbl,
+        k_values=[1, 3],
+        weights="distance",
     )
     model_path = tmp_path_factory.mktemp("model") / "knn.pkl"
     save_model(model_path, result.pipeline, cfg, {"k": result.best_k})
@@ -351,7 +409,9 @@ def test_knn_config_resolves_and_rejects(tmp_path: Path) -> None:
         load_knn_config(tmp_path / "missing.yaml")
 
 
-def test_knn_default_config_not_ready_outside_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_knn_default_config_not_ready_outside_repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.chdir(tmp_path)
     assert KNNDetector(KnnConfig()).is_ready is False
 
@@ -379,6 +439,7 @@ def test_load_knn_training_config() -> None:
 
 # --- CNN model and detector -------------------------------------------------
 
+
 def test_preprocess_shape_and_range() -> None:
     x = preprocess_image(lit_led(), work_size=32)
     assert x.shape == (3, 32, 32)
@@ -405,8 +466,11 @@ def cnn_detector(tmp_path_factory: pytest.TempPathFactory) -> CNNDetector:
     cfg = _cnn_config()
     train_imgs, train_lbl, val_imgs, val_lbl = _knn_training_set()
     result = train_cnn(
-        build_tensor(train_imgs, cfg.arch), train_lbl,
-        build_tensor(val_imgs, cfg.arch), val_lbl, cfg,
+        build_tensor(train_imgs, cfg.arch),
+        train_lbl,
+        build_tensor(val_imgs, cfg.arch),
+        val_lbl,
+        cfg,
     )
     model_path = tmp_path_factory.mktemp("model") / "cnn.pt"
     save_cnn_model(model_path, result.model, {"val_accuracy": result.best_val_accuracy})
@@ -484,18 +548,27 @@ def test_load_cnn_training_config() -> None:
 
 # --- registry and service ---------------------------------------------------
 
+
 def test_service_lists_every_catalogued_method() -> None:
     service = DetectionService(build_detectors(DETECTOR_CONFIGS))
     states = {m.info.id: m.status for m in service.methods()}
     assert set(states) == {m.id for m in METHOD_CATALOG}
     assert states["hsv"] == "ready"
     assert states["template"] == "ready"
-    assert states["yolo"] == "planned"
-    # knn/cnn readiness depends on whether a trained artifact is present on this machine
+    # knn/cnn/yolo readiness depends on whether a trained artifact is present on this machine
     assert states["knn"] in {"ready", "not_trained"}
     assert states["cnn"] in {"ready", "not_trained"}
+    assert states["yolo"] in {"ready", "not_trained"}
+    assert states["yolo_s"] in {"ready", "not_trained"}
     assert service.ready_methods()[:2] == ["hsv", "template"]
-    assert set(service.ready_methods()) <= {"hsv", "template", "knn", "cnn"}
+    assert set(service.ready_methods()) <= {
+        "hsv",
+        "template",
+        "knn",
+        "cnn",
+        "yolo",
+        "yolo_s",
+    }
 
 
 def test_service_errors() -> None:
@@ -515,10 +588,11 @@ def test_service_compare_runs_ready_methods_only() -> None:
     service = DetectionService(build_detectors(DETECTOR_CONFIGS))
     methods = [r.method for r in service.compare(lit_led())]
     assert methods[:2] == ["hsv", "template"]
-    assert set(methods) <= {"hsv", "template", "knn", "cnn"}
+    assert set(methods) <= {"hsv", "template", "knn", "cnn", "yolo", "yolo_s"}
 
 
 # --- image decoding ---------------------------------------------------------
+
 
 def test_decode_roundtrip() -> None:
     ok, buf = cv2.imencode(".png", lit_led())

@@ -15,12 +15,12 @@ import { useApiStatus } from "./hooks/useApiStatus";
 import { useBackendData } from "./hooks/useBackendData";
 import type { MethodId, Sample } from "./types";
 
-const MODEL_IDS = new Set<MethodId>(["hsv", "template", "knn", "cnn", "yolo"]);
+const MODEL_IDS = new Set<MethodId>(["hsv", "template", "knn", "cnn", "yolo", "yolo_s"]);
 
 /** Lightweight hash router: `#/model/<id>` opens a model page, anything else is the one-pager. */
 function useHashRoute(): MethodId | null {
   const parse = (): MethodId | null => {
-    const match = window.location.hash.match(/^#\/model\/([a-z]+)$/);
+    const match = window.location.hash.match(/^#\/model\/([a-z_]+)$/);
     const id = match?.[1] as MethodId | undefined;
     return id && MODEL_IDS.has(id) ? id : null;
   };

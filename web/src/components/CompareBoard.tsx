@@ -65,12 +65,12 @@ export function CompareBoard({
       eyebrow="05 · Method comparison"
       title={
         <>
-          Five detectors. <span className="text-amber">One benchmark.</span>
+          Six detectors. <span className="text-amber">One benchmark.</span>
         </>
       }
       subtitle="Every method implements the same LedDetector interface and is scored by the same benchmark runner on a held-out test split it never saw during calibration or training."
     >
-      <div className="mb-8 grid gap-4 md:grid-cols-5">
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
         {METHODS.map((m, i) => {
           const status = statusOf(m.id);
           return (

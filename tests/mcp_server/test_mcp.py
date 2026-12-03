@@ -49,9 +49,10 @@ def png_file(tmp_path: Path, image: np.ndarray) -> str:
 def test_list_methods(service: DetectionService) -> None:
     methods = {m["id"]: m["status"] for m in tools.list_methods(service)}
     assert methods["hsv"] == "ready" and methods["template"] == "ready"
-    assert methods["yolo"] == "planned"
     assert methods["knn"] in {"ready", "not_trained"}
     assert methods["cnn"] in {"ready", "not_trained"}
+    assert methods["yolo"] in {"ready", "not_trained"}
+    assert methods["yolo_s"] in {"ready", "not_trained"}
 
 
 @pytest.mark.parametrize("image, state", [(lit_led(), "ON"), (dark_led(), "OFF")])
@@ -111,8 +112,8 @@ def test_compare_methods(
     )
     methods = [r["method"] for r in out["results"]]
     assert methods[:2] == ["hsv", "template"]
-    assert set(methods) <= {"hsv", "template", "knn", "cnn"}
-    assert out["skipped"]["yolo"] == "planned"
+    assert set(methods) <= {"hsv", "template", "knn", "cnn", "yolo", "yolo_s"}
+    assert out["skipped"]["yolo"] in {"not_trained", "planned"}
     assert "template" not in out["skipped"]
 
 

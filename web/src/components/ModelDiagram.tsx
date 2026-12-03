@@ -278,4 +278,5 @@ const DIAGRAMS: Record<MethodId, (props: { accent: string }) => React.ReactEleme
   knn: KnnDiagram,
   cnn: CnnDiagram,
   yolo: YoloDiagram,
+  yolo_s: YoloDiagram,
 };
