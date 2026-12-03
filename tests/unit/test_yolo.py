@@ -14,6 +14,10 @@ from led_vision.detectors.yolo import (
     detections_to_prediction,
     load_yolo_config,
 )
+from led_vision.training.train_yolo import (
+    load_yolo_training_config,
+    variant_by_name,
+)
 from led_vision.training.yolo_dataset import (
     CLASS_NAMES,
     export_dataset,
@@ -218,9 +222,51 @@ def test_export_dataset_builds_yolo_layout(tmp_path: Path) -> None:
     assert "led_on" in data_yaml and "led_off" in data_yaml
 
 
+def test_export_dataset_limit_caps_split(tmp_path: Path) -> None:
+    dataset = tmp_path / "ds"
+    out = tmp_path / "yolo"
+    rows = [
+        dict(
+            id=f"led_{i}",
+            split="train",
+            size="64",
+            filepath=f"{i}.jpg",
+            led_count="1",
+            false_positive="False",
+            master_size="512",
+            led_cx_master="256",
+            led_cy_master="256",
+            led_radius_master="50",
+            led_state="on",
+        )
+        for i in range(5)
+    ]
+    for r in rows:
+        _write_image(dataset / r["filepath"])
+    with (dataset / "metadata.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    stats = export_dataset(
+        dataset, out, size=64, splits=("train",), limits={"train": 2}
+    )
+    assert stats.by_split["train"] == 2
+    assert stats.positives == 2
+
+
 def test_repo_yolo_training_config_present() -> None:
     import yaml
 
     cfg = yaml.safe_load((REPO / "configs" / "training" / "yolo.yaml").read_text())
     names = [v["name"] for v in cfg["variants"]]
     assert names == ["yolo", "yolo_s"]
+
+
+def test_load_yolo_training_config_and_variant_lookup() -> None:
+    cfg = load_yolo_training_config(REPO / "configs" / "training" / "yolo.yaml")
+    assert cfg.export_size == 224
+    assert [v.name for v in cfg.variants] == ["yolo", "yolo_s"]
+    assert variant_by_name(cfg, "yolo_s").base == "yolov8s.pt"
+    with pytest.raises(ValueError):
+        variant_by_name(cfg, "nope")

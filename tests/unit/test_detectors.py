@@ -576,7 +576,7 @@ def test_service_errors() -> None:
     with pytest.raises(UnknownMethodError):
         service.detect(lit_led(), "magic")
     with pytest.raises(DetectorNotReadyError):
-        service.detect(lit_led(), "yolo")
+        service.detect(lit_led(), "yolo_s")
 
 
 def test_service_rejects_uncatalogued_detector() -> None:
