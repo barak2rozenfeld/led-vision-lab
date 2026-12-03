@@ -30,7 +30,7 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 text-sm text-slate-500 md:flex-row">
           <div className="flex items-center gap-3">
             <GlowLed on size={14} />
-            <span>LED Vision Lab · final project</span>
+            <span>LED Vision Lab · applied-AI project by Barak Rozenfeld</span>
           </div>
           <p className="font-mono text-xs">Python · OpenCV · PyTorch · FastAPI · React</p>
           <a

@@ -11,20 +11,19 @@ function LinkedInMark({ size = 18 }: { size?: number }) {
   );
 }
 
-// TODO: replace these with your real details.
 const PROFILE = {
   name: "Barak Rozenfeld",
-  role: "Computer Vision and Software Engineering, final project",
+  role: "Software & Systems Manager — Integration, Architecture & Applied AI",
   photo: "/me.jpg", // drop your photo at web/public/me.jpg
   initials: "BR",
   bio: [
-    "I'm an engineering student, and I like taking some small real-world annoyance and turning it into something I can actually measure. This project grew out of a question I kept running into around hardware testing: is that little indicator really on, and can a camera tell for sure?",
-    "So I decided to answer it properly. Instead of just grabbing the fanciest model, I compare a few different methods side by side and let the results decide which one is really worth the extra complexity.",
+    "I'm a software and systems manager with over a decade of experience — from wafer-production automation at Intel and mission-critical systems in the Air Force to leading system integration, architecture and cloud/AI solutions at JCI–Visonic. I like taking a small real-world annoyance and turning it into something I can actually measure. This project grew out of a question I kept running into around hardware testing: is that little indicator really on, and can a camera tell for sure?",
+    "I'm also deepening the fundamentals through an AI Development Expert certification, so instead of just grabbing the fanciest model, I compare several methods side by side and let the results decide which one is really worth the extra complexity — the same way I'd weigh up a solution at work.",
   ],
   why: [
-    "To learn computer vision, classical ML and deep learning by solving the same problem five different ways.",
-    "To practice the real engineering side too: clean architecture, reproducible experiments, tests, CI and deployment.",
-    "To build something that could actually grow from a school project into a tool people use.",
+    "To go deep on computer vision, classical ML and deep learning by solving the same problem five different ways.",
+    "To pair that with the engineering I care about: clean architecture, reproducible experiments, tests, CI and deployment.",
+    "To build something that could grow from a learning project into a tool a test or field team actually uses.",
   ],
   skills: [
     "Python",
