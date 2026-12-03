@@ -36,6 +36,11 @@ artifacts/models/*.pt
 artifacts/models/*.pkl
 artifacts/models/*.onnx
 
+# YOLO training artifacts (exported datasets, ultralytics runs, downloaded base checkpoints)
+artifacts/yolo/
+runs/
+yolov8*.pt
+
 # Dataset archives built for release upload (hosted as GitHub Release assets, not in Git)
 artifacts/*.zip
 

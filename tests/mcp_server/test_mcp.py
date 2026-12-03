@@ -100,7 +100,7 @@ def test_detect_not_trained_method(
 ) -> None:
     with pytest.raises(McpToolError):
         tools.detect_led(
-            service, config, image_path=png_file(tmp_path, lit_led()), method="yolo"
+            service, config, image_path=png_file(tmp_path, lit_led()), method="yolo_s"
         )
 
 
@@ -113,7 +113,7 @@ def test_compare_methods(
     methods = [r["method"] for r in out["results"]]
     assert methods[:2] == ["hsv", "template"]
     assert set(methods) <= {"hsv", "template", "knn", "cnn", "yolo", "yolo_s"}
-    assert out["skipped"]["yolo"] in {"not_trained", "planned"}
+    assert out["skipped"]["yolo_s"] in {"not_trained", "planned"}
     assert "template" not in out["skipped"]
 
 

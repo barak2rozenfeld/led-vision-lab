@@ -93,7 +93,7 @@ def test_compare(client: TestClient) -> None:
     methods = [r["method"] for r in body["results"]]
     assert methods[:2] == ["hsv", "template"]
     assert set(methods) <= {"hsv", "template", "knn", "cnn", "yolo", "yolo_s"}
-    assert body["skipped"]["yolo"] in {"not_trained", "planned"}
+    assert body["skipped"]["yolo_s"] in {"not_trained", "planned"}
     assert "template" not in body["skipped"]
 
 
@@ -105,7 +105,7 @@ def test_compare(client: TestClient) -> None:
         (b"not really a png", "image/png", {}, 400),
         (b"", "image/png", {}, 400),
         (None, "image/png", {"method": "magic"}, 404),
-        (None, "image/png", {"method": "yolo"}, 503),
+        (None, "image/png", {"method": "yolo_s"}, 503),
     ],
     ids=["wrong_type", "too_big", "corrupt", "empty", "unknown_method", "not_trained"],
 )

@@ -73,10 +73,13 @@ def export_dataset(
     size: int,
     splits: tuple[str, ...] = ("train", "val", "test"),
     pad: float = 0.15,
+    limits: Mapping[str, int] | None = None,
 ) -> ExportStats:
     """Write a YOLO dataset (images/, labels/, data.yaml) from ``metadata.csv``.
 
-    ``size`` picks which exported image resolution to use. Returns counts for a report.
+    ``size`` picks which exported image resolution to use. ``limits`` optionally caps
+    how many images are exported per split (e.g. ``{"train": 2500}`` for a tractable
+    CPU training run); unlisted splits are unlimited. Returns counts for a report.
     """
     metadata = dataset_dir / "metadata.csv"
     if not metadata.is_file():
@@ -93,6 +96,9 @@ def export_dataset(
         for row in csv.DictReader(f):
             split = row.get("split", "")
             if split not in splits or int(row["size"]) != size:
+                continue
+            cap = None if limits is None else limits.get(split)
+            if cap is not None and by_split[split] >= cap:
                 continue
             label = row_to_label(row, pad=pad)
             negative = label is None and is_negative_scene(row)

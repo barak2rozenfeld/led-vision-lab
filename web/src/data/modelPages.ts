@@ -238,7 +238,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       heading: "What you're learning: object detection & transfer learning",
       body: [
         "Classification tells you what is in a crop; object detection also tells you where, by predicting bounding boxes. YOLO does detection and classification together in one quick pass over the image.",
-        "Because detectors are expensive to train from scratch, we lean on transfer learning — reusing a pre-trained network and fine-tuning it on our own data. We plan to compare two sizes, nano and s, to see the classic speed-versus-accuracy trade-off. This is the next phase of the lab, trained on a Colab GPU.",
+        "Because detectors are expensive to train from scratch, we lean on transfer learning — reusing a pre-trained network and fine-tuning it on our own data. Nano is fine-tuned here; the larger s variant is the next step, to show the classic speed-versus-accuracy trade-off.",
       ],
       terms: [
         { term: "Object detection", definition: "Finding where objects are, not just whether one is present." },
@@ -259,9 +259,10 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       "Heavier at inference than the other detectors.",
     ],
     inThisLab: [
-      "Fine-tuned on a Colab GPU from a pre-trained YOLOv8-nano checkpoint.",
+      "Fine-tuned from a pre-trained YOLOv8-nano checkpoint — a quick CPU run on a capped subset of the train split.",
       "Trained on a single-LED labelled subset, with distractor scenes as negatives.",
       "A detection→state adapter lets it score on the same shared benchmark.",
+      "The result shows the trade-off cleanly: almost no false alarms (it must actually localise a lit LED), but this short run leaves recall below the classifiers — a longer GPU run would close that gap.",
     ],
   },
 
