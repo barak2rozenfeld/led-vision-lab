@@ -127,7 +127,7 @@ export function DetectSection({
   return (
     <Section
       id="detect"
-      eyebrow="02 · Live detection"
+      eyebrow="Live detection"
       title={
         <>
           Drop an image. <span className="text-on">Get a verdict.</span>

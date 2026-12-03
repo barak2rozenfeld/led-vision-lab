@@ -40,7 +40,7 @@ const PROFILE = {
   links: {
     github: "https://github.com/barak2rozenfeld/led-vision-lab",
     linkedin: "", // TODO: add your LinkedIn URL
-    email: "", // TODO: add your email
+    email: "barak2rozenfeld@gmail.com",
   },
 };
 
@@ -72,7 +72,7 @@ export function About() {
   return (
     <Section
       id="about"
-      eyebrow="08 · About"
+      eyebrow="About"
       title={
         <>
           The person <span className="text-on">behind the lab.</span>
@@ -93,6 +93,14 @@ export function About() {
           <div>
             <p className="text-2xl font-bold text-white">{PROFILE.name}</p>
             <p className="mt-1 text-sm text-slate-400">{PROFILE.role}</p>
+            {links.email && (
+              <a
+                href={`mailto:${links.email}`}
+                className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-on transition hover:underline"
+              >
+                <Mail size={13} /> {links.email}
+              </a>
+            )}
           </div>
           <div className="flex gap-2">
             {links.github && (

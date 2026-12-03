@@ -62,7 +62,7 @@ export function CompareBoard({
   return (
     <Section
       id="compare"
-      eyebrow="05 · Method comparison"
+      eyebrow="Method comparison"
       title={
         <>
           Six detectors. <span className="text-amber">One benchmark.</span>
@@ -105,7 +105,7 @@ export function CompareBoard({
                 </div>
               )}
               <a
-                href={`#/model/${m.id}`}
+                href={`#/methods/${m.id}`}
                 className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] transition hover:underline"
                 style={{ color: m.accent }}
               >
