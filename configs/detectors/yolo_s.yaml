@@ -1,5 +1,5 @@
-# YOLOv8-s detector (larger than nano: usually more accurate, slower). Weights (large,
-# gitignored) come from notebooks/06_yolo.ipynb; until then the detector is "not_trained".
+# YOLOv8-s detector (larger than nano: more accurate, slower). Weights (large, gitignored)
+# come from scripts/train_yolo.py --variant yolo_s; absent them the detector is "not_trained".
 model_path: ../../artifacts/models/yolov8s_v001.pt
 work_size: 224
 conf_threshold: 0.25

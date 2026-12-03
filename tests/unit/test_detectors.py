@@ -22,6 +22,7 @@ from led_vision.detectors.template import (
     TemplateDetector,
     load_template_config,
 )
+from led_vision.detectors.yolo import YOLODetector, YoloConfig
 from led_vision.features.image_features import (
     FeatureConfig,
     extract_features,
@@ -55,6 +56,20 @@ from led_vision.training.train_cnn import (
 
 REPO = Path(__file__).resolve().parents[2]
 DETECTOR_CONFIGS = REPO / "configs" / "detectors"
+
+
+def detectors_with_unready_yolo_s() -> dict[str, LedDetector]:
+    """`build_detectors` but with ``yolo_s`` forced not-ready, regardless of local artifacts.
+
+    Once every method has a trained weight on the dev machine, no real method is reliably
+    ``not_trained``; this gives the not-ready-path tests (detect -> 503, compare skips) a
+    deterministic unready method on both the dev machine and CI.
+    """
+    detectors = build_detectors(DETECTOR_CONFIGS)
+    detectors["yolo_s"] = YOLODetector(
+        YoloConfig(model_path="__no_trained_model__/missing.pt"), name="yolo_s"
+    )
+    return detectors
 
 
 def lit_led(size: int = 128, color: tuple[int, int, int] = (40, 40, 255)) -> np.ndarray:
@@ -572,7 +587,7 @@ def test_service_lists_every_catalogued_method() -> None:
 
 
 def test_service_errors() -> None:
-    service = DetectionService(build_detectors(DETECTOR_CONFIGS))
+    service = DetectionService(detectors_with_unready_yolo_s())
     with pytest.raises(UnknownMethodError):
         service.detect(lit_led(), "magic")
     with pytest.raises(DetectorNotReadyError):

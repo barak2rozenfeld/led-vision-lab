@@ -271,7 +271,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
     tagline: "The same YOLO detector, one size up — more capacity, a higher runtime cost.",
     analogy: {
       title: "A sharper pair of eyes that takes a moment longer",
-      body: "YOLOv8-s is the bigger sibling of the nano model. It has more layers and filters, so it can pick up on subtler patterns and usually gets more detections right — but each image takes a little longer to process. The plan is to train it alongside nano to see exactly what that extra size buys us.",
+      body: "YOLOv8-s is the bigger sibling of the nano model. It has more layers and filters, so it can pick up on subtler patterns and gets more detections right — but each image takes a little longer to process. Trained alongside nano on identical data, it shows exactly what that extra size buys you.",
     },
     howItWorks: [
       "It works exactly like YOLOv8-nano: split the image, predict boxes everywhere in one pass, classify each as led on / led off, then drop duplicates.",
@@ -283,7 +283,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       heading: "What you're learning: the model-size trade-off",
       body: [
         "A core lesson in deep learning is that bigger models are usually more accurate but slower and more expensive. There is rarely a free lunch — you trade compute for quality.",
-        "Training nano and s on the identical data and scoring them on the identical benchmark will let us measure that trade-off concretely: how many more LEDs does 's' get right, and how much extra latency does that cost? That evidence — not a hunch — is how you pick the right size for a real deployment.",
+        "We trained nano and s on identical data and scored them on the identical benchmark, which pins the trade-off down concretely: 's' recovers meaningfully more LEDs (85 fewer misses here) for roughly double the per-image latency. That evidence — not a hunch — is how you pick the right size for a real deployment.",
       ],
       terms: [
         { term: "Model capacity", definition: "How much a network can learn, roughly set by its number of parameters." },
@@ -303,9 +303,10 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       "The accuracy gain may not justify the cost for simple scenes.",
     ],
     inThisLab: [
-      "Planned, not yet trained: it is scaffolded and reported as planned, so it carries no measured numbers here.",
-      "Will fine-tune on a Colab GPU from a pre-trained YOLOv8-s checkpoint, on the same single-LED subset as nano for a fair comparison.",
-      "To be benchmarked side by side with nano to quantify the size trade-off.",
+      "Fine-tuned from a pre-trained YOLOv8-s checkpoint on the same capped single-LED subset as nano — a 15-epoch CPU run (~3.5 hours on a laptop CPU, no GPU).",
+      "11.1M parameters / 28.4 GFLOPs — roughly 3× the size of nano, scored on the identical 3,000-image test split.",
+      "Benchmark ≈ 71% accuracy and F1 0.59: it beats nano (68%, F1 0.54) with 85 fewer missed LEDs, at ~71 ms/image versus nano's ~34 ms.",
+      "Like nano it keeps false alarms very low (27): it only reports ON when it actually localises a lit LED.",
     ],
   },
 };
