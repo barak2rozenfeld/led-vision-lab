@@ -260,4 +260,6 @@ domain to the API's CORS via `LED_CORS_ORIGINS`. The site then flips from **Demo
 - [`Goal.md`](Goal.md) — Project vision and objectives
 - [`Roadmap.md`](Roadmap.md) — Development phases
 - [`Architecture.md`](Architecture.md) — System design
+- [`docs/PLANNING.md`](docs/PLANNING.md) — Problem, MVP scope, success criteria, evaluation plan
+- [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) — Results vs. baseline, error analysis, limitations, failure modes
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution guidelines
