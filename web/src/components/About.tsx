@@ -26,7 +26,18 @@ const PROFILE = {
     "To practice the real engineering side too: clean architecture, reproducible experiments, tests, CI and deployment.",
     "To build something that could actually grow from a school project into a tool people use.",
   ],
-  skills: ["Python", "OpenCV", "PyTorch", "scikit-learn", "FastAPI", "React", "Git", "Docker"],
+  skills: [
+    "Python",
+    "OpenCV",
+    "PyTorch",
+    "scikit-learn",
+    "FastAPI",
+    "React",
+    "Git",
+    "Docker",
+    "Cursor",
+    "Vercel",
+  ],
   links: {
     github: "https://github.com/barak2rozenfeld/led-vision-lab",
     linkedin: "", // TODO: add your LinkedIn URL
