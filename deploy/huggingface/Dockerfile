@@ -15,14 +15,16 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# CPU-only PyTorch first, so installing the package does not pull the CUDA build.
-RUN pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+# CPU-only torch + torchvision first, so installing the package does not pull the CUDA build
+# (torchvision is a transitive dependency of ultralytics, pulled in by the [yolo] extra).
+RUN pip install "torch>=2.2" torchvision --index-url https://download.pytorch.org/whl/cpu
 
-# Clone the project (code + configs + scripts + committed benchmark snapshot) and install.
+# Clone the project (code + configs + scripts + committed benchmark snapshot) and install
+# with the [yolo] extra (ultralytics) so the YOLO detector runs live.
 ARG REPO=https://github.com/barak2rozenfeld/led-vision-lab.git
 ARG REF=master
 RUN git clone --depth 1 --branch ${REF} ${REPO} . \
-    && pip install .
+    && pip install ".[yolo]"
 
 EXPOSE 7860
 ENTRYPOINT ["./docker-entrypoint.sh"]
