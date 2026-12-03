@@ -174,6 +174,34 @@ curl -F "image=@data/samples/images/<file>.jpg" -F "method=hsv" http://127.0.0.1
 
 Errors are JSON `{"detail": "..."}`: 415 unsupported type, 413 too large, 400 corrupt image, 404 unknown method or missing report, 503 method not trained yet.
 
+## Deployment
+
+The static frontend is deployed on Vercel; the Python API is deployed separately (Vercel
+can't run it). Trained models are not committed, so a deploy downloads them from a GitHub
+Release at startup via `scripts/fetch_models.py`.
+
+**Docker (any host).** Builds a CPU image that serves the API on `$PORT` (default 7860):
+
+```bash
+docker build -t led-vision-api .
+docker run -p 8000:7860 -e PORT=7860 \
+  -e LED_CORS_ORIGINS="https://your-site.vercel.app" led-vision-api
+```
+
+Startup fetches `knn_v001.pkl` and `cnn_v001.pt` from the `models-v1` GitHub Release into
+`artifacts/models/` (override the source with `LED_MODELS_RELEASE`, or skip with
+`LED_SKIP_MODEL_FETCH=1`). Without them, HSV and Template still serve; KNN/CNN report
+`not_trained`.
+
+**Hugging Face Spaces (Docker).** See [`deploy/huggingface/`](deploy/huggingface/): create a
+Docker Space from those two files; it builds from this repo and comes up at
+`https://<user>-led-vision-lab.hf.space/api/v1`.
+
+**Point the site at the API.** Set the Vercel env var
+`VITE_API_BASE=https://<user>-led-vision-lab.hf.space/api/v1` and redeploy; add the Vercel
+domain to the API's CORS via `LED_CORS_ORIGINS`. The site then flips from **Demo mode** to
+**Live API**.
+
 ## Core Research Question
 
 > What is the simplest, fastest, and most reliable method for detecting whether an LED is ON or OFF under different visual conditions?

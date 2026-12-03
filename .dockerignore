@@ -1,0 +1,25 @@
+# Keep the build context small: only src/, configs/, scripts/fetch_models.py and the
+# committed benchmark snapshot are COPYed by the Dockerfile.
+.git
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data, datasets and large/local artifacts (models are fetched at startup instead).
+data/
+artifacts/
+!artifacts/benchmarks/summary.json
+
+# Web app (deployed separately on Vercel) and notebooks.
+web/
+notebooks/
+agent-tools/
+
+# Local docs/binaries that are not part of the image.
+*.zip
+*.pdf
+*.docx
+*.jfif
