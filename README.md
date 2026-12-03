@@ -236,9 +236,10 @@ docker run -p 8000:7860 -e PORT=7860 \
   -e LED_CORS_ORIGINS="https://your-site.vercel.app" led-vision-api
 ```
 
-Startup fetches `knn_v001.pkl` and `cnn_v001.pt` from the `models-v1` GitHub Release into
-`artifacts/models/` (override the source with `LED_MODELS_RELEASE`, or skip with
-`LED_SKIP_MODEL_FETCH=1`). Without them, HSV and Template still serve; KNN/CNN report
+Startup fetches `knn_v001.pkl`, `cnn_v001.pt` and `yolov8n_v001.pt` from the `models-v1`
+GitHub Release into `artifacts/models/` (override the source with `LED_MODELS_RELEASE`, or
+skip with `LED_SKIP_MODEL_FETCH=1`). The image installs the `[yolo]` extra so YOLO runs
+live too. Without the downloads, HSV and Template still serve; KNN/CNN/YOLO report
 `not_trained`.
 
 **Hugging Face Spaces (Docker).** See [`deploy/huggingface/`](deploy/huggingface/): create a

@@ -13,13 +13,15 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# Install CPU-only PyTorch first so the package resolver does not pull the CUDA build.
-RUN pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+# Install CPU-only torch + torchvision first so the resolver does not pull the CUDA build
+# (torchvision is a transitive dependency of ultralytics, below).
+RUN pip install "torch>=2.2" torchvision --index-url https://download.pytorch.org/whl/cpu
 
-# Project metadata + source, then install the package itself.
+# Project metadata + source, then install the package with the [yolo] extra (ultralytics)
+# so the YOLO detector runs live, not just in the committed benchmark.
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install .
+RUN pip install ".[yolo]"
 
 # Runtime assets: detector/api configs and the committed benchmark snapshot.
 COPY configs ./configs

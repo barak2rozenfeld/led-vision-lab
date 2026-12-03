@@ -15,9 +15,10 @@ FastAPI detection service in a Docker container. It serves the same REST API as 
 server, under `/api/v1` (health, methods, detect, compare, dataset/stats, benchmark), and is
 what the public web app talks to in **Live API** mode.
 
-The image is built from the project on GitHub (see the `Dockerfile` in this Space). At startup
-it downloads the trained KNN and CNN models from the project's GitHub Release so those
-detectors come up `ready`; HSV and Template need no download.
+The image is built from the project on GitHub (see the `Dockerfile` in this Space). It installs
+the `[yolo]` extra (ultralytics), and at startup downloads the trained KNN, CNN and YOLOv8-nano
+models from the project's GitHub Release so those detectors come up `ready`; HSV and Template
+need no download.
 
 ## Deploy / update this Space
 
