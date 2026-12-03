@@ -142,7 +142,7 @@ export function Hero({ stats }: { stats: DatasetStats | null }) {
             <ArrowRight size={18} className="transition group-hover:translate-x-1" />
           </a>
           <a
-            href="#dataset"
+            href="#/dataset"
             className="glass inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-white transition hover:bg-white/10"
           >
             <Database size={18} />

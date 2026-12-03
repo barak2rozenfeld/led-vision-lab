@@ -91,10 +91,10 @@ export function ModelPage({
       />
 
       <a
-        href="#top"
+        href="#/methods"
         className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-400 transition hover:text-white"
       >
-        <ArrowLeft size={14} /> Back to the lab
+        <ArrowLeft size={14} /> Back to methods
       </a>
 
       {/* header */}
@@ -122,7 +122,7 @@ export function ModelPage({
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {method.notebook && <ColabLink notebook={method.notebook} />}
           <a
-            href="#compare"
+            href="#/methods"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] text-slate-300 transition hover:bg-white/5"
           >
             See it in the benchmark <ChevronRight size={13} />
@@ -284,7 +284,7 @@ export function ModelPage({
           {others.map((m) => (
             <a
               key={m.id}
-              href={`#/model/${m.id}`}
+              href={`#/methods/${m.id}`}
               className="glass group flex items-center justify-between rounded-2xl p-4 transition hover:bg-white/5"
             >
               <div>

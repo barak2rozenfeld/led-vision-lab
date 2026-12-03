@@ -114,7 +114,7 @@ export function WebcamSection({
   return (
     <Section
       id="webcam"
-      eyebrow="03 · Webcam live mode"
+      eyebrow="Webcam live mode"
       title={
         <>
           Point a camera at a board. <span className="text-signal">Watch it think.</span>

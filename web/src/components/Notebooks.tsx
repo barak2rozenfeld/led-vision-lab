@@ -35,7 +35,7 @@ export function Notebooks() {
   return (
     <Section
       id="notebooks"
-      eyebrow="06 · Notebooks"
+      eyebrow="Notebooks"
       title={
         <>
           Open every method <span className="text-amber">in Google Colab</span>

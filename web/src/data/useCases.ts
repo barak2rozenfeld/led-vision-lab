@@ -30,6 +30,8 @@ export const IMPLEMENTED_METHODS: ReadonlySet<MethodId> = new Set<MethodId>([
   "template",
   "knn",
   "cnn",
+  "yolo",
+  "yolo_s",
 ]);
 
 export const USE_CASES: UseCase[] = [

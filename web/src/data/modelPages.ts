@@ -222,7 +222,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
 
   yolo: {
     id: "yolo",
-    tagline: "Find every LED in a photo and read each one's state in a single pass. (Planned next phase.)",
+    tagline: "Find every LED in a photo and read each one's state in a single pass.",
     analogy: {
       title: "A spotter that circles and labels everything",
       body: "Every earlier model answers one question about one crop: on or off? YOLO looks at the whole photo at once and draws a box around each LED while writing its state beside it — like a spotter circling every light on a rack and noting on or off for each.",
@@ -238,7 +238,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       heading: "What you're learning: object detection & transfer learning",
       body: [
         "Classification tells you what is in a crop; object detection also tells you where, by predicting bounding boxes. YOLO does detection and classification together in one quick pass over the image.",
-        "Because detectors are expensive to train from scratch, we lean on transfer learning — reusing a pre-trained network and fine-tuning it on our own data. Nano is fine-tuned here; the larger s variant is the next step, to show the classic speed-versus-accuracy trade-off.",
+        "Because detectors are expensive to train from scratch, we lean on transfer learning — reusing a pre-trained network and fine-tuning it on our own data. We fine-tune both nano and the larger s variant to show the classic speed-versus-accuracy trade-off.",
       ],
       terms: [
         { term: "Object detection", definition: "Finding where objects are, not just whether one is present." },

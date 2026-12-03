@@ -79,7 +79,7 @@ export function Rationale() {
   return (
     <Section
       id="why"
-      eyebrow="01 · Why this project"
+      eyebrow="Why this project"
       title={
         <>
           One tiny light. <span className="text-on">Pass or fail.</span>

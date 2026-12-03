@@ -68,7 +68,7 @@ export function DatasetExplorer({
   return (
     <Section
       id="dataset"
-      eyebrow="04 · Synthetic dataset"
+      eyebrow="Synthetic dataset"
       title={
         <>
           Thousands of LEDs, <span className="text-on">none of them real.</span>

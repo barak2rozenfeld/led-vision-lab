@@ -110,7 +110,7 @@ function UseCaseCard({ uc, index }: { uc: UseCase; index: number }) {
         </div>
 
         <a
-          href={`#/model/${uc.model}`}
+          href={`#/methods/${uc.model}`}
           className="mt-4 inline-flex items-center gap-1 self-start font-mono text-[11px] text-slate-400 transition hover:text-white"
           style={{ color: method.accent }}
         >
