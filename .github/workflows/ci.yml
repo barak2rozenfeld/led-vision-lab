@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# Cancel superseded runs on the same ref (e.g. rapid pushes to a PR).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv + Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      # The [yolo] extra (ultralytics) is intentionally omitted: both the detector
+      # and the trainer import it lazily, so the full suite passes without it.
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      # Trained model artifacts are gitignored, so knn/cnn/yolo report "not_trained"
+      # here. The suite is designed to tolerate that (fixtures train tiny models in-test).
+      - name: Run tests
+        run: uv run pytest -q
+
+  web:
+    name: Web (typecheck + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `npm run build` runs `tsc -b` (typecheck) then `vite build`. The build bundles
+      # the committed artifacts/benchmarks/summary.json + artifacts/dataset/stats.json.
+      - name: Typecheck and build
+        run: npm run build
