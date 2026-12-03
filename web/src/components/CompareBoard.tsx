@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Cpu, FlaskConical, Layers3 } from "lucide-react";
+import { ChevronRight, Cpu, FlaskConical, Layers3 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   Bar,
@@ -104,6 +104,14 @@ export function CompareBoard({
                   <ColabLink notebook={m.notebook} compact />
                 </div>
               )}
+              <a
+                href={`#/model/${m.id}`}
+                className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] transition hover:underline"
+                style={{ color: m.accent }}
+              >
+                Learn how it works
+                <ChevronRight size={13} />
+              </a>
             </motion.div>
           );
         })}

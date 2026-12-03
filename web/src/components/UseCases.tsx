@@ -12,7 +12,7 @@ const NODE_STYLES: Record<DiagramNode["kind"], string> = {
 };
 
 /** A left-to-right pipeline of labelled boxes joined by arrows; wraps to a column on small screens. */
-function BlockDiagram({ nodes, accent }: { nodes: DiagramNode[]; accent: string }) {
+export function BlockDiagram({ nodes, accent }: { nodes: DiagramNode[]; accent: string }) {
   return (
     <div className="flex flex-wrap items-stretch gap-1.5 md:items-center">
       {nodes.map((node, i) => (
@@ -108,6 +108,15 @@ function UseCaseCard({ uc, index }: { uc: UseCase; index: number }) {
           </p>
           <BlockDiagram nodes={uc.diagram} accent={method.accent} />
         </div>
+
+        <a
+          href={`#/model/${uc.model}`}
+          className="mt-4 inline-flex items-center gap-1 self-start font-mono text-[11px] text-slate-400 transition hover:text-white"
+          style={{ color: method.accent }}
+        >
+          How {method.name} works
+          <ChevronRight size={13} />
+        </a>
       </div>
     </motion.article>
   );
