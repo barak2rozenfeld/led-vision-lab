@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "led-vision-lab": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "C:\\CursorProjects\\led-vision-lab",
+        "--extra",
+        "mcp",
+        "led-vision-mcp"
+      ]
+    }
+  }
+}

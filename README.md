@@ -174,6 +174,41 @@ curl -F "image=@data/samples/images/<file>.jpg" -F "method=hsv" http://127.0.0.1
 
 Errors are JSON `{"detail": "..."}`: 415 unsupported type, 413 too large, 400 corrupt image, 404 unknown method or missing report, 503 method not trained yet.
 
+## MCP server
+
+Besides the HTTP API, the detectors are exposed as [Model Context Protocol](https://modelcontextprotocol.io)
+tools so agents (Cursor, Claude Desktop, …) can call them directly. It reuses the same
+`DetectionService`, registry and `configs/api.yaml` as the API — just a different front-end
+over the same brain. Install the optional extra and run it over stdio from the repo root:
+
+```bash
+uv sync --extra mcp
+uv run --extra mcp led-vision-mcp
+# equivalently: uv run --extra mcp python -m led_vision.mcp_server.server
+```
+
+| Tool | Arguments | Description |
+|------|-----------|-------------|
+| `list_methods` | – | Every method with its status (`ready`, `not_trained`, `planned`) |
+| `detect_led` | `image_path` or `image_base64`, `method` (default `hsv`) | ON/OFF verdict for one method |
+| `compare_methods` | `image_path` or `image_base64` | Results of every ready method plus skipped ones |
+| `dataset_stats` | – | Committed dataset-composition report |
+| `benchmark` | – | Committed benchmark report |
+
+Register it with an MCP client by pointing at the same command. For Cursor, a
+[`.cursor/mcp.json`](.cursor/mcp.json) is already committed; for other clients use:
+
+```json
+{
+  "mcpServers": {
+    "led-vision-lab": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/led-vision-lab", "--extra", "mcp", "led-vision-mcp"]
+    }
+  }
+}
+```
+
 ## Deployment
 
 The static frontend is deployed on Vercel; the Python API is deployed separately (Vercel
