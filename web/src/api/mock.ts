@@ -12,6 +12,7 @@ const TYPICAL_RUNTIME_MS: Record<MethodId, number> = {
   knn: 6.8,
   cnn: 14.5,
   yolo: 23.0,
+  yolo_s: 41.0,
 };
 
 function fnv1a(bytes: Uint8Array, seed: number): number {
@@ -33,7 +34,14 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const METHOD_SEED: Record<MethodId, number> = { hsv: 1, template: 2, knn: 3, cnn: 4, yolo: 5 };
+const METHOD_SEED: Record<MethodId, number> = {
+  hsv: 1,
+  template: 2,
+  knn: 3,
+  cnn: 4,
+  yolo: 5,
+  yolo_s: 6,
+};
 
 export async function mockDetect(image: Blob, method: MethodId): Promise<DetectionResult> {
   const head = new Uint8Array(await image.slice(0, 65536).arrayBuffer());

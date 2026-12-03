@@ -1,0 +1,5 @@
+# YOLOv8-nano detector. Weights (large, gitignored) are produced by notebooks/06_yolo.ipynb
+# on a GPU; until they exist the detector reports status "not_trained".
+model_path: ../../artifacts/models/yolov8n_v001.pt
+work_size: 224
+conf_threshold: 0.25

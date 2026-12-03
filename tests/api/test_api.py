@@ -29,31 +29,49 @@ def artifacts(tmp_path: Path) -> tuple[Path, Path]:
 def client(artifacts: tuple[Path, Path]) -> TestClient:
     stats, bench = artifacts
     cfg = ApiConfig(
-        max_upload_bytes=200_000, max_pixels=1_000_000,
-        detector_config_dir=DETECTOR_CONFIGS, dataset_stats_path=stats, benchmark_path=bench,
+        max_upload_bytes=200_000,
+        max_pixels=1_000_000,
+        detector_config_dir=DETECTOR_CONFIGS,
+        dataset_stats_path=stats,
+        benchmark_path=bench,
     )
     return TestClient(create_app(cfg))
 
 
-def post(client: TestClient, path: str, data: bytes, content_type: str = "image/png",
-         **form: str) -> object:
-    return client.post(path, files={"image": ("led.png", data, content_type)}, data=form)
+def post(
+    client: TestClient,
+    path: str,
+    data: bytes,
+    content_type: str = "image/png",
+    **form: str,
+) -> object:
+    return client.post(
+        path, files={"image": ("led.png", data, content_type)}, data=form
+    )
 
 
 def test_health(client: TestClient) -> None:
     body = client.get("/api/v1/health").json()
     assert body["status"] == "ok"
     assert body["ready_methods"][:2] == ["hsv", "template"]
-    assert set(body["ready_methods"]) <= {"hsv", "template", "knn", "cnn"}
+    assert set(body["ready_methods"]) <= {
+        "hsv",
+        "template",
+        "knn",
+        "cnn",
+        "yolo",
+        "yolo_s",
+    }
 
 
 def test_methods_report_status(client: TestClient) -> None:
     methods = {m["id"]: m["status"] for m in client.get("/api/v1/methods").json()}
     assert methods["hsv"] == "ready" and methods["template"] == "ready"
-    assert methods["yolo"] == "planned"
-    # knn/cnn are wired but need a trained model; status depends on whether one is present
+    # knn/cnn/yolo are wired but need a trained model; status depends on whether one is present
     assert methods["knn"] in {"ready", "not_trained"}
     assert methods["cnn"] in {"ready", "not_trained"}
+    assert methods["yolo"] in {"ready", "not_trained"}
+    assert methods["yolo_s"] in {"ready", "not_trained"}
 
 
 @pytest.mark.parametrize("image, state", [(lit_led(), "ON"), (dark_led(), "OFF")])
@@ -74,23 +92,37 @@ def test_compare(client: TestClient) -> None:
     body = post(client, "/api/v1/compare", png(lit_led())).json()
     methods = [r["method"] for r in body["results"]]
     assert methods[:2] == ["hsv", "template"]
-    assert set(methods) <= {"hsv", "template", "knn", "cnn"}
-    assert body["skipped"]["yolo"] == "planned"
+    assert set(methods) <= {"hsv", "template", "knn", "cnn", "yolo", "yolo_s"}
+    assert body["skipped"]["yolo"] in {"not_trained", "planned"}
     assert "template" not in body["skipped"]
 
 
-@pytest.mark.parametrize("data, content_type, form, status", [
-    (b"GIF89a", "image/gif", {}, 415),
-    (b"x" * 200_001, "image/png", {}, 413),
-    (b"not really a png", "image/png", {}, 400),
-    (b"", "image/png", {}, 400),
-    (None, "image/png", {"method": "magic"}, 404),
-    (None, "image/png", {"method": "yolo"}, 503),
-], ids=["wrong_type", "too_big", "corrupt", "empty", "unknown_method", "not_trained"])
-def test_detect_errors(client: TestClient, data: bytes | None, content_type: str,
-                       form: dict[str, str], status: int) -> None:
-    res = post(client, "/api/v1/detect", data if data is not None else png(lit_led()),
-               content_type, **form)
+@pytest.mark.parametrize(
+    "data, content_type, form, status",
+    [
+        (b"GIF89a", "image/gif", {}, 415),
+        (b"x" * 200_001, "image/png", {}, 413),
+        (b"not really a png", "image/png", {}, 400),
+        (b"", "image/png", {}, 400),
+        (None, "image/png", {"method": "magic"}, 404),
+        (None, "image/png", {"method": "yolo"}, 503),
+    ],
+    ids=["wrong_type", "too_big", "corrupt", "empty", "unknown_method", "not_trained"],
+)
+def test_detect_errors(
+    client: TestClient,
+    data: bytes | None,
+    content_type: str,
+    form: dict[str, str],
+    status: int,
+) -> None:
+    res = post(
+        client,
+        "/api/v1/detect",
+        data if data is not None else png(lit_led()),
+        content_type,
+        **form,
+    )
     assert res.status_code == status, res.text
     assert isinstance(res.json()["detail"], str)
 
@@ -119,7 +151,9 @@ def test_artifacts_served(client: TestClient, artifacts: tuple[Path, Path]) -> N
     assert client.get("/api/v1/benchmark").json() == {"methods": {}}
 
 
-def test_corrupt_artifact_is_500(client: TestClient, artifacts: tuple[Path, Path]) -> None:
+def test_corrupt_artifact_is_500(
+    client: TestClient, artifacts: tuple[Path, Path]
+) -> None:
     artifacts[0].write_text("{broken", encoding="utf-8")
     assert client.get("/api/v1/dataset/stats").status_code == 500
 

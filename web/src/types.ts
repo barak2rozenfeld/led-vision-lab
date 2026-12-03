@@ -1,6 +1,6 @@
 export type LedState = "ON" | "OFF";
 
-export type MethodId = "hsv" | "template" | "knn" | "cnn" | "yolo";
+export type MethodId = "hsv" | "template" | "knn" | "cnn" | "yolo" | "yolo_s";
 
 /** Normalised to the image: 0..1 on both axes. */
 export interface BoundingBox {

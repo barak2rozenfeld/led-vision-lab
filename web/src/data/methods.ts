@@ -61,6 +61,17 @@ export const METHODS: MethodInfo[] = [
     phase: "DL",
     blurb: "Pre-trained detector fine-tuned to localise LEDs and classify their state.",
     accent: "#34f5a0",
+    notebook: "yolo",
+  },
+  {
+    id: "yolo_s",
+    name: "YOLOv8-s",
+    family: "Deep Learning (fine-tuned)",
+    training: true,
+    phase: "DL",
+    blurb: "A larger YOLO variant: usually more accurate than nano, at a higher runtime cost.",
+    accent: "#22d3ee",
+    notebook: "yolo",
   },
 ];
 

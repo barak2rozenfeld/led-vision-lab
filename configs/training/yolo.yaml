@@ -1,0 +1,17 @@
+# Training recipe for the YOLO detectors. Used by notebooks/06_yolo.ipynb (GPU).
+# Two variants are trained from the same exported dataset so their speed/accuracy can be
+# compared directly.
+export_size: 224        # which exported image resolution to build the YOLO dataset from
+box_pad: 0.15           # padding around the LED radius when making boxes
+epochs: 50
+batch_size: 32
+imgsz: 224
+seed: 0
+
+variants:
+  - name: yolo          # detector id in the catalog
+    base: yolov8n.pt    # pre-trained checkpoint to fine-tune (nano)
+    model_out: artifacts/models/yolov8n_v001.pt
+  - name: yolo_s
+    base: yolov8s.pt    # small
+    model_out: artifacts/models/yolov8s_v001.pt

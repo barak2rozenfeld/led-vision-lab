@@ -6,8 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 
-# Runtime dependencies are added per phase.
-# Later: ultralytics (YOLO)
+# Runtime dependencies are added per phase. YOLO adds `ultralytics` via the [yolo] extra.
 dependencies = [
     "numpy>=1.26",
     "opencv-python>=4.9",
@@ -28,6 +27,10 @@ led-vision-mcp = "led_vision.mcp_server.server:main"
 # Pinned to the v1 SDK, where the server class is `mcp.server.fastmcp.FastMCP`.
 mcp = [
     "mcp>=1.2,<2",
+]
+# YOLO detectors (fine-tuned). Heavy; kept out of the lean API image on purpose.
+yolo = [
+    "ultralytics>=8.1",
 ]
 dev = [
     "httpx>=0.27",

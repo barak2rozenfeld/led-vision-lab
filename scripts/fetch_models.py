@@ -25,7 +25,12 @@ MODELS_DIR = REPO_ROOT / "artifacts" / "models"
 DEFAULT_BASE = (
     "https://github.com/barak2rozenfeld/led-vision-lab/releases/download/models-v1"
 )
-MODEL_FILES: tuple[str, ...] = ("knn_v001.pkl", "cnn_v001.pt")
+MODEL_FILES: tuple[str, ...] = (
+    "knn_v001.pkl",
+    "cnn_v001.pt",
+    "yolov8n_v001.pt",
+    "yolov8s_v001.pt",
+)
 _TIMEOUT_S = 120
 
 

@@ -19,15 +19,18 @@ Test System → Send command to DUT → LED should turn ON
 | Template / Image Difference | Classical CV | No |
 | KNN Classifier | Traditional ML | Yes |
 | Small CNN | Deep Learning | Yes |
+| YOLOv8-nano / YOLOv8-s | Deep Learning (fine-tuned) | Yes (GPU) |
 
 All methods expose the same interface and are evaluated on the same benchmark dataset.
+YOLO additionally *localises* each LED; its single ON/OFF verdict comes from an adapter so
+it scores on the same benchmark as the classifiers.
 
 ## Project Structure
 
 ```
 led-vision-lab/
 ├── src/led_vision/       # Core Python package
-│   ├── detectors/        # HSV, Template, KNN, CNN detectors
+│   ├── detectors/        # HSV, Template, KNN, CNN, YOLO detectors
 │   ├── preprocessing/    # Image loading and ROI extraction
 │   ├── features/         # Feature extraction for ML detectors
 │   ├── synthetic/        # Synthetic dataset generator
@@ -124,6 +127,9 @@ Each notebook clones the repo, generates the 20K dataset from the same seed (a f
 | [`01_dataset.ipynb`](notebooks/01_dataset.ipynb) | Generation, composition, ON/OFF balance per difficulty, reproducibility check, sample grid | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/01_dataset.ipynb) |
 | [`02_hsv_baseline.ipynb`](notebooks/02_hsv_baseline.ipynb) | HSV algorithm with intermediate maps, train-split calibration, test benchmark, error analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/02_hsv_baseline.ipynb) |
 | [`03_template.ipynb`](notebooks/03_template.ipynb) | Template / image-difference baseline: averaged ON/OFF references, matched filter, test benchmark next to HSV, error analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/03_template.ipynb) |
+| [`04_knn.ipynb`](notebooks/04_knn.ipynb) | KNN classifier: hand-crafted features, training, benchmark vs the baselines, error analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/04_knn.ipynb) |
+| [`05_cnn.ipynb`](notebooks/05_cnn.ipynb) | Small CNN: architecture, CPU training, benchmark vs prior methods, confusion/failure analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/05_cnn.ipynb) |
+| [`06_yolo.ipynb`](notebooks/06_yolo.ipynb) | YOLO detectors (GPU): single-LED label export, fine-tune nano **and** s, mAP + shared ON/OFF benchmark, size trade-off | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barak2rozenfeld/led-vision-lab/blob/master/notebooks/06_yolo.ipynb) |
 
 To run them locally:
 
@@ -132,9 +138,16 @@ uv sync --extra dev --extra notebooks
 uv run jupyter nbconvert --to notebook --execute --inplace notebooks/01_dataset.ipynb
 ```
 
+**YOLO (nano + s)** needs a GPU, so it trains in [`06_yolo.ipynb`](notebooks/06_yolo.ipynb) on
+Colab rather than locally. It exports a single-LED YOLO dataset
+(`uv run python scripts/export_yolo_labels.py --dataset <dir> --out <dir>`), fine-tunes both
+sizes via the `[yolo]` extra (`ultralytics`), and benchmarks them next to the other methods.
+The resulting `yolov8n_v001.pt` / `yolov8s_v001.pt` are gitignored; upload them to the
+`models-v1` Release so the deployed API can fetch them.
+
 ## Web UI
 
-A React single-page app in [`web/`](web) with five sections: hero, live detection (upload or pick a sample, run one detector or all five), webcam live mode, dataset explorer, and a method comparison board.
+A React single-page app in [`web/`](web) with five sections: hero, live detection (upload or pick a sample, run one detector or all of them), webcam live mode, dataset explorer, and a method comparison board.
 
 ![Hero](docs/images/ui_hero.png)
 ![Live detection, all methods compared](docs/images/ui_detect.png)
