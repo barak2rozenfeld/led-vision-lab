@@ -10,8 +10,15 @@ from fastapi.testclient import TestClient
 
 from led_vision.api.app import create_app
 from led_vision.api.config import ApiConfig, load_api_config
+from led_vision.detectors.service import DetectionService
 
-from ..unit.test_detectors import DETECTOR_CONFIGS, REPO, dark_led, lit_led
+from ..unit.test_detectors import (
+    DETECTOR_CONFIGS,
+    REPO,
+    dark_led,
+    detectors_with_unready_yolo_s,
+    lit_led,
+)
 
 
 def png(image: np.ndarray) -> bytes:
@@ -35,7 +42,10 @@ def client(artifacts: tuple[Path, Path]) -> TestClient:
         dataset_stats_path=stats,
         benchmark_path=bench,
     )
-    return TestClient(create_app(cfg))
+    # Inject a service where yolo_s is deterministically not-ready, so the not-trained
+    # assertions below hold whether or not a yolo_s weight exists on this machine.
+    service = DetectionService(detectors_with_unready_yolo_s())
+    return TestClient(create_app(cfg, service))
 
 
 def post(

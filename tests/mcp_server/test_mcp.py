@@ -14,12 +14,19 @@ from led_vision.detectors.service import DetectionService
 from led_vision.mcp_server import tools
 from led_vision.mcp_server.tools import McpToolError
 
-from ..unit.test_detectors import DETECTOR_CONFIGS, REPO, dark_led, lit_led
+from ..unit.test_detectors import (
+    DETECTOR_CONFIGS,
+    REPO,
+    dark_led,
+    detectors_with_unready_yolo_s,
+    lit_led,
+)
 
 
 @pytest.fixture()
 def service() -> DetectionService:
-    return DetectionService(build_detectors(DETECTOR_CONFIGS))
+    # yolo_s forced not-ready so the not-trained / skipped assertions are deterministic.
+    return DetectionService(detectors_with_unready_yolo_s())
 
 
 @pytest.fixture()

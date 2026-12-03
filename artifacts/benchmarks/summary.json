@@ -19,10 +19,10 @@
         }
       },
       "latency": {
-        "mean_ms": 4.201,
-        "p50_ms": 2.761,
-        "p95_ms": 10.879,
-        "max_ms": 48.666
+        "mean_ms": 3.513,
+        "p50_ms": 2.221,
+        "p95_ms": 8.591,
+        "max_ms": 140.393
       },
       "by_difficulty": {
         "easy": {
@@ -185,10 +185,10 @@
         }
       },
       "latency": {
-        "mean_ms": 0.26,
-        "p50_ms": 0.197,
-        "p95_ms": 0.453,
-        "max_ms": 4.135
+        "mean_ms": 0.167,
+        "p50_ms": 0.166,
+        "p95_ms": 0.284,
+        "max_ms": 1.986
       },
       "by_difficulty": {
         "easy": {
@@ -351,10 +351,10 @@
         }
       },
       "latency": {
-        "mean_ms": 5.805,
-        "p50_ms": 4.797,
-        "p95_ms": 8.371,
-        "max_ms": 332.92
+        "mean_ms": 4.175,
+        "p50_ms": 4.033,
+        "p95_ms": 4.768,
+        "max_ms": 126.674
       },
       "by_difficulty": {
         "easy": {
@@ -517,10 +517,10 @@
         }
       },
       "latency": {
-        "mean_ms": 4.329,
-        "p50_ms": 3.712,
-        "p95_ms": 7.849,
-        "max_ms": 67.694
+        "mean_ms": 2.423,
+        "p50_ms": 2.103,
+        "p95_ms": 3.283,
+        "max_ms": 65.426
       },
       "by_difficulty": {
         "easy": {
@@ -683,10 +683,10 @@
         }
       },
       "latency": {
-        "mean_ms": 71.176,
-        "p50_ms": 59.025,
-        "p95_ms": 125.057,
-        "max_ms": 7490.592
+        "mean_ms": 36.836,
+        "p50_ms": 34.309,
+        "p95_ms": 41.215,
+        "max_ms": 5185.854
       },
       "by_difficulty": {
         "easy": {
@@ -831,6 +831,172 @@
         "count": 78,
         "predicted_on": 8
       }
+    },
+    "yolo_s": {
+      "overall": {
+        "n": 3000,
+        "accuracy": 0.7083,
+        "precision": 0.9593,
+        "recall": 0.429,
+        "f1": 0.5928,
+        "false_on": 27,
+        "false_off": 848,
+        "confusion": {
+          "tp": 637,
+          "tn": 1488,
+          "fp": 27,
+          "fn": 848
+        }
+      },
+      "latency": {
+        "mean_ms": 77.124,
+        "p50_ms": 71.242,
+        "p95_ms": 112.527,
+        "max_ms": 635.6
+      },
+      "by_difficulty": {
+        "easy": {
+          "n": 744,
+          "accuracy": 0.7917,
+          "precision": 0.9741,
+          "recall": 0.6027,
+          "f1": 0.7446,
+          "false_on": 6,
+          "false_off": 149,
+          "confusion": {
+            "tp": 226,
+            "tn": 363,
+            "fp": 6,
+            "fn": 149
+          }
+        },
+        "extreme": {
+          "n": 451,
+          "accuracy": 0.5987,
+          "precision": 0.8387,
+          "recall": 0.1287,
+          "f1": 0.2232,
+          "false_on": 5,
+          "false_off": 176,
+          "confusion": {
+            "tp": 26,
+            "tn": 244,
+            "fp": 5,
+            "fn": 176
+          }
+        },
+        "hard": {
+          "n": 751,
+          "accuracy": 0.6272,
+          "precision": 0.9138,
+          "recall": 0.2819,
+          "f1": 0.4309,
+          "false_on": 10,
+          "false_off": 270,
+          "confusion": {
+            "tp": 106,
+            "tn": 365,
+            "fp": 10,
+            "fn": 270
+          }
+        },
+        "medium": {
+          "n": 1054,
+          "accuracy": 0.7543,
+          "precision": 0.9789,
+          "recall": 0.5244,
+          "f1": 0.683,
+          "false_on": 6,
+          "false_off": 253,
+          "confusion": {
+            "tp": 279,
+            "tn": 516,
+            "fp": 6,
+            "fn": 253
+          }
+        }
+      },
+      "by_background_family": {
+        "enclosure": {
+          "n": 372,
+          "accuracy": 0.6855,
+          "precision": 0.9692,
+          "recall": 0.3539,
+          "f1": 0.5185,
+          "false_on": 2,
+          "false_off": 115,
+          "confusion": {
+            "tp": 63,
+            "tn": 192,
+            "fp": 2,
+            "fn": 115
+          }
+        },
+        "metal": {
+          "n": 188,
+          "accuracy": 0.7074,
+          "precision": 0.9556,
+          "recall": 0.4479,
+          "f1": 0.6099,
+          "false_on": 2,
+          "false_off": 53,
+          "confusion": {
+            "tp": 43,
+            "tn": 90,
+            "fp": 2,
+            "fn": 53
+          }
+        },
+        "pcb": {
+          "n": 1979,
+          "accuracy": 0.7125,
+          "precision": 0.9539,
+          "recall": 0.4425,
+          "f1": 0.6046,
+          "false_on": 21,
+          "false_off": 548,
+          "confusion": {
+            "tp": 435,
+            "tn": 975,
+            "fp": 21,
+            "fn": 548
+          }
+        },
+        "plastic": {
+          "n": 274,
+          "accuracy": 0.719,
+          "precision": 0.9831,
+          "recall": 0.4328,
+          "f1": 0.601,
+          "false_on": 1,
+          "false_off": 76,
+          "confusion": {
+            "tp": 58,
+            "tn": 139,
+            "fp": 1,
+            "fn": 76
+          }
+        },
+        "studio": {
+          "n": 187,
+          "accuracy": 0.6952,
+          "precision": 0.9744,
+          "recall": 0.4043,
+          "f1": 0.5714,
+          "false_on": 1,
+          "false_off": 56,
+          "confusion": {
+            "tp": 38,
+            "tn": 92,
+            "fp": 1,
+            "fn": 56
+          }
+        }
+      },
+      "distractor_scenes": {
+        "count": 78,
+        "predicted_on": 9
+      }
     }
   },
   "dataset": "generated_20k",
@@ -838,9 +1004,9 @@
   "image_size": 128,
   "subset_seed": null,
   "provenance": {
-    "generated_at": "2026-12-03T13:05:18+00:00",
-    "git_commit": "ff2181225",
-    "git_dirty": true,
+    "generated_at": "2026-12-03T17:34:33+00:00",
+    "git_commit": "dc6fa5426",
+    "git_dirty": false,
     "machine": "Windows AMD64 \u00b7 Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
     "python": "3.13.7"
   }
