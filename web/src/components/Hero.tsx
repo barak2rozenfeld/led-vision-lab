@@ -124,8 +124,8 @@ export function Hero({ stats }: { stats: DatasetStats | null }) {
           className="mt-6 max-w-2xl text-lg text-slate-400"
         >
           From a simple HSV threshold to a fine-tuned YOLO detector, LED Vision Lab compares five
-          ways to verify LED indicators on real hardware, all evaluated on reproducible synthetic
-          PCB images.
+          ways to tell whether an LED indicator is ON or OFF, all evaluated on the same
+          reproducible synthetic PCB images.
         </motion.p>
 
         <motion.div

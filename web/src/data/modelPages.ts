@@ -271,7 +271,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
     tagline: "The same YOLO detector, one size up — more capacity, a higher runtime cost.",
     analogy: {
       title: "A sharper pair of eyes that takes a moment longer",
-      body: "YOLOv8-s is the bigger sibling of the nano model. It has more layers and filters, so it can pick up on subtler patterns and usually gets more detections right — but each image takes a little longer to process. We train both to see exactly what that extra size buys us.",
+      body: "YOLOv8-s is the bigger sibling of the nano model. It has more layers and filters, so it can pick up on subtler patterns and usually gets more detections right — but each image takes a little longer to process. The plan is to train it alongside nano to see exactly what that extra size buys us.",
     },
     howItWorks: [
       "It works exactly like YOLOv8-nano: split the image, predict boxes everywhere in one pass, classify each as led on / led off, then drop duplicates.",
@@ -283,7 +283,7 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       heading: "What you're learning: the model-size trade-off",
       body: [
         "A core lesson in deep learning is that bigger models are usually more accurate but slower and more expensive. There is rarely a free lunch — you trade compute for quality.",
-        "By training nano and s on the identical data and scoring them on the identical benchmark, we can measure that trade-off concretely: how many more LEDs does 's' get right, and how much extra latency does that cost? That evidence — not a hunch — is how you pick the right size for a real deployment.",
+        "Training nano and s on the identical data and scoring them on the identical benchmark will let us measure that trade-off concretely: how many more LEDs does 's' get right, and how much extra latency does that cost? That evidence — not a hunch — is how you pick the right size for a real deployment.",
       ],
       terms: [
         { term: "Model capacity", definition: "How much a network can learn, roughly set by its number of parameters." },
@@ -303,9 +303,9 @@ export const MODEL_PAGES: Record<MethodId, ModelPageContent> = {
       "The accuracy gain may not justify the cost for simple scenes.",
     ],
     inThisLab: [
-      "Fine-tuned on a Colab GPU from a pre-trained YOLOv8-s checkpoint.",
-      "Trained on the same single-LED subset as nano for a fair comparison.",
-      "Benchmarked side by side with nano to quantify the size trade-off.",
+      "Planned, not yet trained: it is scaffolded and reported as planned, so it carries no measured numbers here.",
+      "Will fine-tune on a Colab GPU from a pre-trained YOLOv8-s checkpoint, on the same single-LED subset as nano for a fair comparison.",
+      "To be benchmarked side by side with nano to quantify the size trade-off.",
     ],
   },
 };
