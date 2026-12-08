@@ -1,0 +1,31 @@
+---
+description: Auto-commit and push minor, non-functional text changes to GitHub without asking
+alwaysApply: true
+---
+
+# Auto-push minor text changes
+
+When a change is a **minor text/copy edit that does not affect code behavior**, commit and push it to GitHub automatically, without asking for confirmation first.
+
+## Qualifies (auto commit + push)
+- UI copy, labels, headings, button text, placeholder/alt text
+- Display-only strings in data/config objects (e.g. bios, descriptions)
+- Comments, docstrings, Markdown / documentation prose
+- Typo, wording, punctuation and formatting fixes
+
+## Does NOT qualify (ask first, as usual)
+- Any change to logic, control flow, functions, types, schemas, props or APIs
+- Routing, state, data fetching, or anything that changes runtime behavior
+- Dependencies, build, CI, environment/config or secrets
+- Adding / renaming / deleting files, or structural/architectural changes
+- Renaming identifiers or keys that are referenced elsewhere in code
+
+## How to push
+1. If the edited file compiles (e.g. `.ts` / `.tsx`), run the build/typecheck first and abort the push on failure.
+2. Stage only the related files. Never `git add .` blindly; keep datasets, models, and unrelated docs out.
+3. Use a conventional commit, e.g. `docs(web): fix hero wording` or `style(web): reword About copy`.
+4. `git push` to the current branch. Note this may trigger an automatic Vercel deploy.
+5. Briefly report the commit hash and that it was pushed.
+
+## When unsure
+If it is ambiguous whether a change is purely textual or affects behavior, treat it as functional and ask first.
