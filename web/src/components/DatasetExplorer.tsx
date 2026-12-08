@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, ScanLine, X } from "lucide-react";
+import { Camera, Download, Layers, Lightbulb, ScanLine, Tag, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { DATASET_DOWNLOAD, DIFFICULTY_COLOR, DIFFICULTY_ORDER, FAMILY_COLOR } from "../data/dataset";
@@ -76,6 +76,8 @@ export function DatasetExplorer({
       }
       subtitle="Procedurally rendered LEDs on PCBs, enclosures and metal, with glare, occlusion, motion blur, sensor noise and look-alike distractors. Every image is reproducible from its seed and described by 40 metadata fields. The same generator scales to a million images."
     >
+      <HowItsBuilt />
+
       {!s ? (
         <p className="mb-10 rounded-2xl border border-amber/30 bg-amber/5 p-4 text-sm text-amber">
           No dataset statistics yet. Run{" "}
@@ -251,6 +253,72 @@ export function DatasetExplorer({
         )}
       </AnimatePresence>
     </Section>
+  );
+}
+
+const BUILD_STEPS = [
+  {
+    icon: Lightbulb,
+    title: "Render the LED",
+    body: "14 colours, 6 shapes and a clear or diffused lens, with physically-based glow and halo — switched ON or OFF.",
+    accent: "#34f5a0",
+  },
+  {
+    icon: Layers,
+    title: "Place it on a background",
+    body: "15 surface styles (~65 % PCBs), with one to four LEDs or a full row / grid.",
+    accent: "#38bdf8",
+  },
+  {
+    icon: Camera,
+    title: "Apply camera & environment",
+    body: "Ambient light, glare, occlusion, rotation, motion / defocus blur, sensor noise, gamma, white balance and JPEG artefacts.",
+    accent: "#fbbf24",
+  },
+  {
+    icon: Tag,
+    title: "Label & record",
+    body: "ON / OFF plus 40 metadata fields — every variation cue and the seed that reproduces it.",
+    accent: "#a78bfa",
+  },
+] as const;
+
+function HowItsBuilt() {
+  return (
+    <div className="glass mb-5 rounded-3xl p-6">
+      <p className="text-sm font-semibold text-white">How every image is built</p>
+      <p className="mt-1 mb-5 max-w-3xl text-xs text-slate-400">
+        Each image is assembled in four seeded steps, so the whole set is reproducible from a single
+        number. A difficulty tier (easy → extreme) controls how aggressive the camera and environment
+        effects get, and some scenes add a lit <span className="text-amber">look-alike distractor</span>{" "}
+        that is <span className="text-white">not</span> the target LED.
+      </p>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {BUILD_STEPS.map((step, i) => (
+          <li key={step.title} className="rounded-2xl bg-white/[0.03] p-4">
+            <div className="mb-2 flex items-center gap-2">
+              <span
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg"
+                style={{ backgroundColor: `${step.accent}22`, color: step.accent }}
+              >
+                <step.icon size={15} />
+              </span>
+              <span className="font-mono text-[10px] tracking-widest text-slate-500 uppercase">
+                Step {i + 1}
+              </span>
+            </div>
+            <p className="text-sm font-semibold text-white">{step.title}</p>
+            <p className="mt-1 text-xs text-slate-400">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 border-t border-white/5 pt-4 text-xs text-slate-400">
+        Not every method sees the same file: the classical and ML detectors (HSV, Template, KNN, CNN)
+        run on the <span className="font-mono text-slate-200">128 px</span> export, while YOLO runs on
+        the <span className="font-mono text-slate-200">224 px</span> export. That is why 20,000 scenes
+        become 40,000 image files — the same scene, saved at two resolutions.
+      </p>
+    </div>
   );
 }
 
